@@ -179,7 +179,7 @@ Slider extends `BaseInputProps` (minus value/onChangeText/label/variant) so it h
 
 ### FileInput
 
-Extends BaseInputProps (label/error/helperText...). `variant` (`'standard' \| 'dropzone' \| 'compact'`), `accept: string[]`, `multiple`, `maxSize` (bytes), `maxFiles`, `onFilesChange?: (files: FileInputFile[]) => void`, `onFileRemove(fileId)`, `onUpload?: (files) => Promise<void>`, `onProgress(fileId, progress)`, `validateFile(file) => string | null`, `showFileList`, `enableDragDrop`, `PreviewComponent`, `imagePreview`, `uploadSettings` (`{ url, method, headers, fieldName, formData }`). `FileInputFile` = `{ file, id, name, size, type, uri?, previewUrl?, progress?, status?, error? }`.
+Extends BaseInputProps (label/error/helperText...). `variant` (`'standard' \| 'dropzone' \| 'compact'`), `accept: string[]`, `multiple`, `maxSize` (bytes), `maxFiles`, `value` / `defaultValue: FileInputFile[]`, `onChange?: (files: FileInputFile[]) => void` (also fires on upload status and progress; a controlled list frees `maxFiles` slots when you remove files from `value`), `onFileRemove(fileId)`, `onUpload?: (files) => Promise<void>`, `onProgress(fileId, progress)`, `validateFile(file) => string | null`, `showFileList`, `enableDragDrop`, `PreviewComponent`, `imagePreview`, `uploadSettings` (`{ url, method, headers, fieldName, formData }`). `FileInputFile` = `{ file, id, name, size, type, uri?, previewUrl?, progress?, status?, error? }`.
 
 ## ControlField / ControlField.Group
 

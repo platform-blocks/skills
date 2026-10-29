@@ -14,7 +14,7 @@ Components in this skill: `Toast`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `Cont
 
 ## Toast
 
-Toast displays a temporary notification about an action or event.
+Toast displays a temporary notification about an action or event.  `PlocksProvider` mounts a `ToastProvider` for you, so `useToast()` works with no setup. Configure it through the `toast` prop (`<PlocksProvider toast={{ defaultPosition: 'bottom-center', layout: 'stacked' }}>`) or pass `toast={false}` to leave it out. A `ToastProvider` you mount yourself inside `PlocksProvider` takes over for its subtree and for the global `toasts` API — toasts show once, in its viewport; one mounted above `PlocksProvider` makes it skip the built-in provider.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -97,6 +97,7 @@ The Dialog component presents content above the app, supporting focus trapping, 
 | `h` | `number` | — | — | Optional explicit height for the dialog content. |
 | `radius` | `number` | — | — | Corner radius for the dialog container (bottom sheet rounds top corners only). |
 | `style` | `StyleProp<ViewStyle>` | — | — | Style overrides for the dialog body. |
+| `p` | `SpacingValue` | — | — | Body padding, in every variant. Defaults to 20 (8 on top below a title or the bottom-sheet handle; 0 for `fullscreen`). `p={0}` lets content such as a banner image run edge to edge; `px` / `py` / `pt` / `pb` / `pl` / `pr` set single edges and leave the rest at the default. |
 | `showHeader` | `boolean` | — | `true` | Whether to paint the header area with the dialog surface. @default true |
 | `bottomSheetSwipeZone` | `'container' \| 'handle' \| 'none'` | — | `'container'` | Controls which part of the bottom sheet responds to swipe-to-dismiss gestures |
 | `transitionDuration` | `number` | — | `300` | Length of the open/close transition in ms; the built-in timings scale against a 300ms baseline. `0` shows and dismisses the dialog instantly. Always 0 under reduced motion. |
@@ -112,7 +113,6 @@ The Dialog component presents content above the app, supporting focus trapping, 
 | `ml` | `number` | — | — | Margin applied to the left side |
 | `mx` | `number` | — | — | Horizontal margin applied to left and right sides |
 | `my` | `number` | — | — | Vertical margin applied to top and bottom sides |
-| `p` | `number` | — | — | Padding applied to all sides |
 | `pt` | `number` | — | — | Padding applied to the top side |
 | `pr` | `number` | — | — | Padding applied to the right side |
 | `pb` | `number` | — | — | Padding applied to the bottom side |
@@ -150,7 +150,7 @@ Popover sits on the same overlay primitives as Menu and Tooltip, making it suita
 | `trapFocus` | `boolean` | — | `false` | Trap focus within the dropdown (web): focus moves to its first focusable element on open and Tab / Shift+Tab cycle inside it until it closes. Without it, a click-opened dropdown still receives focus (on the dropdown itself) so keyboard users can Tab into it. |
 | `keepMounted` | `boolean` | — | `false` | Keep dropdown mounted when hidden |
 | `returnFocus` | `boolean` | — | `true` | Return focus to the target after close (when focus was inside the dropdown — closing by clicking elsewhere never steals focus back). |
-| `w` | `number \| 'target'` | — | — | Dropdown width, number or 'target' to match target width |
+| `w` | `number \| 'target'` | — | — | Dropdown width: a number, or 'target' to match the target's width. Without it the dropdown sizes to its content, bounded by the viewport and `maw`. |
 | `maw` | `number` | — | — | Dropdown max-width |
 | `mah` | `number` | — | — | Dropdown max-height |
 | `miw` | `number` | — | — | Dropdown min-width |

@@ -53,16 +53,19 @@ Four reference files sit alongside this one:
 (controlled by `withOverlays`, default `true`). So **`Popover`, `Menu`,
 `Tooltip` and `ContextMenu` work with no extra setup.**
 
-`ToastProvider` and `DialogProvider` are **not** mounted automatically. Add the
-ones you use, inside `PlocksProvider`:
+It also mounts a `ToastProvider`, so `useToast()` works with no setup.
+Configure it with the `toast` prop, or pass `toast={false}` to leave it out.
+A `ToastProvider` you mount yourself still works: inside `PlocksProvider` it
+takes over, and above it the built-in one is skipped.
+
+`DialogProvider` is **not** mounted automatically. Add it inside
+`PlocksProvider` if you use `useDialog()`:
 
 ```tsx
-<PlocksProvider>
-  <ToastProvider>
-    <DialogProvider>
-      <App />
-    </DialogProvider>
-  </ToastProvider>
+<PlocksProvider toast={{ defaultPosition: 'top', limit: 3 }}>
+  <DialogProvider>
+    <App />
+  </DialogProvider>
 </PlocksProvider>
 ```
 
@@ -228,10 +231,11 @@ replace the spinner entirely with `loader={<YourThing />}`.
 
 ## Pitfalls (verified against source)
 
-1. **`ToastProvider` and `DialogProvider` are not mounted by
-   `PlocksProvider`** — only `OverlayProvider` is. Without them
-   `useToast()` falls back to the module-level queue (calls are buffered and
-   never rendered) and `useDialog()` has nothing to render into.
+1. **`DialogProvider` is not mounted by `PlocksProvider`** — only
+   `OverlayProvider` and `ToastProvider` are. Without it `useDialog()` has
+   nothing to render into. With `toast={false}` and no `ToastProvider` of your
+   own, `useToast()` falls back to the module-level queue (calls are buffered
+   and never rendered).
 2. **`Menu` has no `Menu.Item` / `Menu.Target`.** Import `MenuItem`,
    `MenuDropdown`, `MenuDivider`, `MenuLabel`, `MenuSub` as separate named
    exports, and pass the trigger as `Menu`'s first child. `Popover` is the

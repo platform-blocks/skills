@@ -39,8 +39,9 @@ useDisclosure, useOverlayMode, useEscapeKey
 ## Provider wiring
 
 `PlocksProvider` mounts `OverlayProvider` + `OverlayRenderer` when
-`withOverlays` is `true` (the default). `ToastProvider` and `DialogProvider` are
-**not** included — mount them yourself inside `PlocksProvider`.
+`withOverlays` is `true` (the default), and a `ToastProvider` configured by its
+`toast` prop (`toast={false}` leaves it out). `DialogProvider` is **not**
+included — mount it yourself inside `PlocksProvider`.
 
 `ToastProviderProps`: `defaultPosition`, `limit` (max toasts per position),
 `autoHide` (ms), `defaultVariant`, `defaultSize`, plus a static viewport offset

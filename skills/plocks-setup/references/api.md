@@ -28,7 +28,7 @@ import { PlocksProvider } from '@plocks/ui';
 </PlocksProvider>
 ```
 
-The root provider supplies the theme, overlays, i18n, safe area, haptics, direction, and reduced-motion context. `withSafeAreaProvider` defaults to `true`. A nested `PlocksProvider` scopes a theme to its subtree without remounting app-level services. `ToastProvider` and `DialogProvider` are opt-in and belong inside the root provider.
+The root provider supplies the theme, overlays, i18n, safe area, haptics, direction, and reduced-motion context. `withSafeAreaProvider` defaults to `true`. A nested `PlocksProvider` scopes a theme to its subtree without remounting app-level services. It also mounts a `ToastProvider`, configured by `toast` (`toast={false}` leaves it out). `DialogProvider` is opt-in and belongs inside the root provider.
 
 `ThemeModeConfig` accepts an initial mode (`'auto' | 'light' | 'dark'`) and optional synchronous persistence `{ get, set }`. On web, the default storage key is `plocks-theme-mode`; the resolved scheme is stamped as `data-plocks-color-scheme` on `<html>`, and manual choices use `plocks-light` or `plocks-dark` classes. Keep the pre-hydration script consistent with these names.
 

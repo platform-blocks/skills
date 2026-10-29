@@ -226,9 +226,11 @@ The TextArea component provides a multi-line text input with support for auto-re
 | `autoResize` | `boolean` | — | — | Grow and shrink with the content, between `minRows` and `maxRows`. |
 | `maxLength` | `number` | — | — | Character limit |
 | `showCharCounter` | `boolean` | — | — | Show a `count/maxLength` counter under the field (needs `maxLength`). |
-| `h` | `number` | — | — | Fixed height of the text box in px (overrides `rows`). Sizes the box, not the root. |
+| `h` | `number` | — | — | Fixed height of the text box in px (overrides `rows`, and the fill from `flex`). Sizes the box, not the root. |
+| `flex` | `number` | — | — | Flex factor: the field fills its parent's height (in a column) and the text box takes whatever the label and footer leave, instead of sizing to `rows`. |
+| `focused` | `boolean` | — | — | Force the focused look regardless of real focus (`false` keeps the ring off). |
 | `resize` | `'none' \| 'vertical' \| 'horizontal' \| 'both'` | — | — | Whether the user may resize the field (web only; CSS `resize`). Default `'none'`. |
-| `textInputProps` | `ExtendedTextInputProps` | — | — | Additional TextInput props |
+| `textInputProps` | `ExtendedTextInputProps` | — | — | Additional TextInput props. `onFocus` / `onBlur` here receive the native event. |
 | `autoCapitalize` | `RNTextInputProps['autoCapitalize']` | — | — | Text auto-capitalization behavior |
 | `autoCorrect` | `boolean` | — | — | Whether to enable auto-correct |
 | `autoFocus` | `boolean` | — | — | Whether to auto-focus on mount |
@@ -1238,7 +1240,9 @@ The FileInput component provides a user-friendly interface for file uploads with
 | `maxFiles` | `number` | — | — | Maximum number of files |
 | `onUpload` | `(files: FileInputFile[], helpers: FileUploadHelpers) => Promise<void>` | — | — | Upload handler, called with the newly added valid files. Report progress with `helpers.onProgress(fileId, percent)`; reject to mark them failed. |
 | `onProgress` | `(fileId: string, progress: number) => void` | — | — | Upload progress callback (from `helpers.onProgress` or the built-in uploader) |
-| `onFilesChange` | `(files: FileInputFile[]) => void` | — | — | Called with the full list when files are added or removed |
+| `value` | `FileInputFile[]` | — | — | Selected files (controlled). The list, its `maxFiles` count and the file list UI follow this prop; store what `onChange` hands you to move it. Removing a file from it outside the component frees its `maxFiles` slot. |
+| `defaultValue` | `FileInputFile[]` | — | — | Initially selected files while uncontrolled. |
+| `onChange` | `(files: FileInputFile[]) => void` | — | — | Called with the full list whenever it changes: files added or removed, and upload status / progress updates, so a controlled list stays complete. |
 | `onFileRemove` | `(fileId: string) => void` | — | — | File remove handler |
 | `PreviewComponent` | `React.ComponentType<{ file: FileInputFile; onRemove: () => void }>` | — | — | Custom renderer for each file in the list |
 | `children` | `React.ReactNode` | — | — | Custom drop zone content (`variant="dropzone"`) |

@@ -197,6 +197,7 @@ Step-by-step navigation interface, perfect for multi-step forms, wizards, and pr
 | `orientation` | `'horizontal' \| 'vertical'` | — | — | Step orientation |
 | `iconPosition` | `'left' \| 'right'` | — | — | Icon position relative to step body |
 | `labelPosition` | `'right' \| 'bottom'` | — | `'bottom'` | Where the label and description sit in a horizontal stepper: `'bottom'` centers them under the step icon, `'right'` places them beside it with the connector running on to the next step. Ignored when `orientation="vertical"` (the label always sits beside the icon there). |
+| `compact` | `ResponsiveValue<boolean>` | — | `false` | Compact horizontal stepper for narrow screens: only the step indicators and connectors stay in the row, and the active step's label (and description) shows once, centered below it. Steps keep their labels as their accessible names. Takes a breakpoint map to switch with the viewport, e.g. `{ base: true, sm: false }`. Ignored when `orientation="vertical"`. |
 | `iconSize` | `number` | — | — | Icon size |
 | `size` | `SizeValue` | — | `'md'` | Component size: a size token, or a numeric control height. @default 'md' |
 | `color` | `ColorProp` | — | — | Accent color: a palette name (`'primary'`), a shade (`'primary.6'`) or any CSS color. |

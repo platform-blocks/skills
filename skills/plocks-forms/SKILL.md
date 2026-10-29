@@ -88,7 +88,7 @@ Prop names differ per control — React Native text inputs use `onChangeText`, m
 | `MonthPickerInput`, `YearPickerInput` | `value?: Date \| null` | `onChange(value)` | `defaultValue` |
 | `TimePickerInput` | `value?: TimePickerValue \| null` (`{hours, minutes, seconds?}`) | `onChange(next)` | `defaultValue` |
 | `ColorInput` | `value: string` (hex) | `onChange(color)` | `defaultValue` |
-| `FileInput` | — (internal list) | `onFilesChange(files: FileInputFile[])` | n/a |
+| `FileInput` | `value` (`FileInputFile[]`) | `onChange(files: FileInputFile[])` | `defaultValue` |
 
 ## Validation
 

@@ -19,7 +19,7 @@ A template already wires the provider, native dependencies, Babel, and any platf
 
 1. Install `@plocks/ui` and the required peers listed in [references/api.md](references/api.md). In Expo, use `npx expo install` for native dependencies so they match the SDK.
 2. With Reanimated 4, install `react-native-worklets` and put `react-native-worklets/plugin` last in the Babel plugin list.
-3. Wrap the app in `PlocksProvider`. It mounts the safe-area, overlay, theme, and i18n services by default. Mount `ToastProvider` and `DialogProvider` inside it only if those features are used.
+3. Wrap the app in `PlocksProvider`. It mounts the safe-area, overlay, toast, theme, and i18n services by default (`toast={false}` leaves toasts out). Mount `DialogProvider` inside it only if `useDialog()` is used.
 4. Render a `Text`, `Card`, and `Button` from `@plocks/ui` to verify the app and native dependencies resolve.
 5. For Expo Router, bridge the plocks theme into React Navigation so navigator-owned headers and tab bars follow the same scheme. See [references/patterns.md](references/patterns.md).
 

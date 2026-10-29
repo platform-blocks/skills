@@ -160,11 +160,14 @@ Block is a layout primitive for building styled views.
 | `borderLeftColor` | `string` | — | — |  |
 | `borderTopLeftRadius` | `number` | — | — |  |
 | `borderTopRightRadius` | `number` | — | — |  |
+| `borderBottomLeftRadius` | `number` | — | — |  |
+| `borderBottomRightRadius` | `number` | — | — |  |
 | `borderStyle` | `ViewStyle['borderStyle']` | — | — |  |
 | `overflow` | `ViewStyle['overflow']` | — | — |  |
 | `aspectRatio` | `number` | — | — |  |
 | `touchAction` | `'auto' \| 'none' \| 'pan-x' \| 'pan-y' \| 'manipulation'` | — | — | Web touch gesture handling; useful for drag surfaces. |
-| `translateY` | `number` | — | — | Small visual offset without affecting surrounding layout. |
+| `translateX` | `number` | — | — | Small horizontal visual offset without affecting surrounding layout. |
+| `translateY` | `number` | — | — | Small vertical visual offset without affecting surrounding layout. |
 | `rotate` | `string` | — | — | Rotation around the block center, such as `"45deg"`. |
 | `shadow` | `ShadowToken` | — | — | Shadow: a `theme.shadows` token. |
 | `fullWidth` | `boolean` | — | — | Whether to take full width (100%) - shorthand for w="full"; an explicit `w` wins |

@@ -4,24 +4,21 @@ Complete, runnable examples. Verified against `packages/ui/src`.
 
 ## App root — providers in the right order
 
-`PlocksProvider` brings the overlay engine; `ToastProvider` and
-`DialogProvider` you add yourself.
+`PlocksProvider` brings the overlay engine and a `ToastProvider` (configured
+with its `toast` prop); `DialogProvider` you add yourself.
 
 ```tsx
-import {
-  PlocksProvider,
-  ToastProvider,
-  DialogProvider,
-} from '@plocks/ui';
+import { PlocksProvider, DialogProvider } from '@plocks/ui';
 
 export default function App() {
   return (
-    <PlocksProvider themeModeConfig={{ initialMode: 'auto' }}>
-      <ToastProvider defaultPosition="top" limit={3} autoHide={4000}>
-        <DialogProvider>
-          <RootNavigator />
-        </DialogProvider>
-      </ToastProvider>
+    <PlocksProvider
+      themeModeConfig={{ initialMode: 'auto' }}
+      toast={{ defaultPosition: 'top', limit: 3, autoHide: 4000 }}
+    >
+      <DialogProvider>
+        <RootNavigator />
+      </DialogProvider>
     </PlocksProvider>
   );
 }
@@ -59,8 +56,8 @@ function SaveButton({ draft }: { draft: Draft }) {
 
 ### The same thing with `toast.promise`
 
-One toast that transitions pending → success/error. Needs `ToastProvider`
-mounted — without it this silently does nothing.
+One toast that transitions pending → success/error. Needs a `ToastProvider` —
+`PlocksProvider` mounts one unless you pass `toast={false}`.
 
 ```tsx
 const toast = useToast();
@@ -76,7 +73,7 @@ toast.promise(api.upload(file), {
 
 Service modules, API clients and interceptors have no hooks, and the library
 exports no module-level toast object — `useToast()` is the only public entry
-point. Bridge it yourself: mount a one-line component inside `ToastProvider`
+point. Bridge it yourself: mount a one-line component inside `PlocksProvider`
 that publishes the API to a module-level handle.
 
 ```tsx
@@ -89,7 +86,7 @@ type ToastApi = ReturnType<typeof useToast>;
 let api: ToastApi | null = null;
 const queued: ((api: ToastApi) => void)[] = [];
 
-/** Mount once, inside ToastProvider. */
+/** Mount once, inside PlocksProvider. */
 export function ToastBridge() {
   const toast = useToast();
 
@@ -120,10 +117,10 @@ function run(fn: (api: ToastApi) => void) {
 
 ```tsx
 // app/_layout.tsx
-<ToastProvider>
+<PlocksProvider>
   <ToastBridge />
   <RootNavigator />
-</ToastProvider>
+</PlocksProvider>
 ```
 
 ```tsx
