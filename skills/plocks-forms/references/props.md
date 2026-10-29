@@ -3,7 +3,7 @@
 # plocks-forms — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.2.0`, `@plocks/dates@0.2.0` — the same data behind
+`@plocks/ui@0.3.0`, `@plocks/dates@0.3.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -164,7 +164,8 @@ Input provides a styled text field with labels, validation states, and helper te
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | — |  |
@@ -258,7 +259,8 @@ The TextArea component provides a multi-line text input with support for auto-re
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | — |  |
@@ -381,7 +383,8 @@ NumberInput provides a numeric field with step controls and optional formatting.
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | — |  |
@@ -454,7 +457,8 @@ Select provides a dropdown interface for choosing from predefined options. It su
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | `false` | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | `false` |  |
@@ -565,7 +569,8 @@ Provide search functionality with suggestions, supporting single/multi-select, a
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | `false` | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | `false` |  |
@@ -623,6 +628,7 @@ Checkbox lets users select options individually or in a group.
 | `onChange` | `(checked: boolean) => void` | — | — | Called with the next checked state. |
 | `indeterminate` | `boolean` | — | `false` | Mixed state for partial selections (`aria-checked="mixed"`). Pressing it checks the box. |
 | `color` | `ThemeColor` | — | — | Indicator color: a palette token (`'success'`), `'primary.6'` shade syntax, or any CSS color. |
+| `variant` | `CheckboxVariant` | — | `'filled'` | How the box is drawn once checked (or indeterminate). `filled` fills it with the accent and draws the mark on it; `light` tints it and draws the mark in the accent. Disabled boxes look the same in both. Default `'filled'`. |
 | `icon` | `React.ReactNode` | — | — | Icon shown when checked. |
 | `indeterminateIcon` | `React.ReactNode` | — | — | Icon shown when indeterminate. |
 | `labelPosition` | `CheckboxLabelPosition` | — | `'right'` | Label position relative to the box. `left` / `right` follow the reading direction (`right` = after the box). Default `'right'`. |
@@ -632,7 +638,8 @@ Checkbox lets users select options individually or in a group.
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | `false` | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | `false` |  |
@@ -688,6 +695,7 @@ Radio lets users select one option from a group of choices.
 | `checked` | `boolean` | — | — | Whether this radio is the selected one. |
 | `onChange` | `(value: string) => void` | — | — | Called with `value` when the radio is picked. |
 | `color` | `ThemeColor` | — | — | Radio color: a palette token, `'primary.6'` shade syntax, or any CSS color. |
+| `variant` | `RadioVariant` | — | — | How the radio is drawn once selected. `filled` fills the disc with the accent and draws the dot on it; `light` tints the disc and draws the dot in the accent. Disabled radios look the same in both. Default `'filled'`. |
 | `labelPosition` | `RadioLabelPosition` | — | — | Label side. Default `'right'`. |
 | `children` | `React.ReactNode` | — | — | Label content (alternative to `label`; wins when both are set). |
 | `icon` | `React.ReactNode \| string` | — | — | Icon shown before the label: an icon registry name or any element. |
@@ -698,7 +706,8 @@ Radio lets users select one option from a group of choices.
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | — |  |
@@ -766,7 +775,8 @@ Switch components provide a way to toggle between two states, typically represen
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | `false` | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | `false` |  |
@@ -919,7 +929,8 @@ Slider lets users select a value or range by moving handles along a track.
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | `false` | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | `false` |  |
@@ -997,7 +1008,8 @@ PinInput provides a sequence of fields for entering a PIN or verification code.
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | `false` |  |
@@ -1078,7 +1090,8 @@ The `PhoneInput` component provides a flexible way to capture telephone numbers 
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | — |  |
@@ -1140,6 +1153,7 @@ ColorInput combines a hex field with a palette of preset colors.
 | `swatches` | `string[]` | — | — | Predefined color swatches to show |
 | `swatchLabels` | `Record<string, string>` | — | — | Readable names for the swatches, keyed by color (e.g. `{ '#FF6B6B': 'Coral' }`). Defaults to the color string. |
 | `withSwatches` | `boolean` | — | — | Whether to show the swatch dropdown (and its toggle button) |
+| `dropdownFullWidth` | `boolean` | — | `false` | Size the anchored dropdown exactly to the field's width (the swatch grid fills it) instead of at least 320px. `fullWidth` stretches the field itself. |
 | `placement` | `PlacementType` | — | — | Dropdown placement |
 | `flip` | `boolean` | — | — | Whether to flip placement when no space |
 | `shift` | `boolean` | — | — | Whether to shift position to stay in viewport |
@@ -1153,7 +1167,8 @@ ColorInput combines a hex field with a palette of preset colors.
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | — |  |
@@ -1235,7 +1250,8 @@ The FileInput component provides a user-friendly interface for file uploads with
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | — |  |
@@ -1304,7 +1320,8 @@ DatePickerInput opens a calendar from a form field to select a date.
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | — |  |
@@ -1379,10 +1396,13 @@ TimePickerInput opens a time picker from a form field and displays the selected 
 | `title` | `string` | — | `'Select time'` | Title of the panel sheet. @default 'Select time' |
 | `autoClose` | `boolean` | — | `false` | Close the panel as soon as the last column is picked, hiding the Done button. |
 | `pickerButtonLabel` | `string` | — | `'Choose time'` | Accessible label of the button that opens the panel. @default 'Choose time' |
+| `presets` | `TimePickerPresets` | — | — | Preset times shown as buttons under the panel's columns: 24-hour `HH:mm` / `HH:mm:ss` strings, or `{ label, values }[]` groups. Picking one sets the value (seconds kept only with `withSeconds`); the matching preset shows as pressed. |
+| `closeDropdownOnPresetSelect` | `boolean` | — | `false` | Close the panel when a preset is picked. @default false |
 | `label` | `React.ReactNode` | — | `'Time'` | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `disabled` | `boolean` | — | `false` |  |

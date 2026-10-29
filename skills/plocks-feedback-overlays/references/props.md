@@ -3,7 +3,7 @@
 # plocks-feedback-overlays — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.2.0` — the same data behind
+`@plocks/ui@0.3.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -35,6 +35,7 @@ Toast displays a temporary notification about an action or event.
 | `transitionDuration` | `number` | — | `300` | Show/hide transition length in ms. Cross-component spelling that takes precedence over `animationDuration`; `0` shows and hides with no animation. |
 | `autoHide` | `number` | — | `4000` | Auto hide duration in ms (0 to disable) |
 | `paused` | `boolean` | — | `false` | Suspends the auto-hide countdown without resetting it; clearing it resumes with the time that was left. `ToastProvider` sets this for every toast in a stack while the pointer or keyboard focus is inside that stack. |
+| `withAutoCloseProgress` | `boolean` | — | `false` | Draws a thin line along the bottom edge that shrinks over the `autoHide` duration and pauses whenever the countdown pauses. Nothing renders for a persistent toast or `autoHide: 0`. `ToastProvider` can turn it on for every toast it shows. |
 | `position` | `ToastDirection` | — | `'top'` | Edge the toast enters from (animation direction) |
 | `style` | `StyleProp<ViewStyle>` | — | — | Container style |
 | `testID` | `string` | — | — | Test ID for testing |
@@ -272,6 +273,8 @@ Tooltip provides contextual information without disrupting the user's workflow. 
 | `openDelay` | `number` | — | `0` | Open delay in ms |
 | `closeDelay` | `number` | — | `0` | Close delay in ms |
 | `events` | `TooltipEvents` | — | — | Events that show the tooltip. Focus is on by default so keyboard users see it. |
+| `interactive` | `boolean` | — | `false` | Keep the tooltip open while the pointer moves from the trigger onto it, so links or selectable text inside can be reached (WCAG 1.4.13). Off, the bubble ignores the pointer and closes as soon as it leaves the trigger. |
+| `hideDetached` | `boolean` | — | `true` | Hide the bubble while its trigger is detached: removed from the document, hidden (`display: none`, `visibility: hidden`, 0×0), or scrolled / clipped fully out of view. It comes back by itself once the trigger is visible again and the tooltip is still open. Applies to controlled tooltips too, without calling `onClose`. Web only; on native the bubble is still dropped when the trigger measures 0×0 as it opens. |
 | `disabled` | `boolean` | — | `false` | Never show the tooltip. |
 | `children` | `ReactElement` | yes | — | Children element to attach tooltip to |
 | `labelProps` | `Omit<TextProps, 'children'>` | — | — | Override props applied to the label `<Text>` (style, weight, ff, size, color). |

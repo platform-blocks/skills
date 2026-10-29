@@ -3,7 +3,7 @@
 # plocks-data-display — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.2.0`, `@plocks/qrcode@0.2.0`, `@plocks/code@0.2.0` — the same data behind
+`@plocks/ui@0.3.0`, `@plocks/qrcode@0.3.0`, `@plocks/code@0.3.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -326,7 +326,7 @@ Timeline component displays a sequence of events or steps in chronological order
 | `align` | `'left' \| 'right'` | — | — | Side of the spine the content sits on (`left` = start side, `right` = end side; they flip under RTL) |
 | `reverseActive` | `boolean` | — | — | Reverse active highlighting |
 | `size` | `SizeValue` | — | — | Component size: a size token, or the title font size in px |
-| `centerMode` | `boolean` | — | — | Center mode renders a single central spine allowing items on both sides via itemAlign prop |
+| `centerMode` | `boolean` | — | — | Center mode renders a single central spine allowing items on both sides via itemAlign prop. Switched on automatically when any item has `opposite` content. |
 | `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
 | `testID` | `string` | — | — | Test identifier for the root element. |
 | `m` | `number` | — | — | Margin applied to all sides |
@@ -368,6 +368,7 @@ The Accordion component groups related content into expandable sections.
 | `expanded` | `string[]` | — | — | Controlled set of expanded item keys. Provide alongside `onExpandedChange`. |
 | `onExpandedChange` | `(expanded: string[]) => void` | — | — | Called when the expanded keys change (both controlled & uncontrolled flows). |
 | `onItemToggle` | `OnAccordionToggle` | — | — | Per-item toggle event with rich metadata. Fires after state resolution. |
+| `disableCollapse` | `boolean` | — | `false` | Keeps one item open at all times: pressing the expanded item does not collapse it. In `type="single"` the open item can only be swapped for another; in `type="multiple"` the last open item cannot be closed. Pair with `defaultExpanded` / `expanded` so an item starts open. |
 | `variant` | `AccordionVariant` | — | `'default'` | Visual variant style preset. |
 | `size` | `SizeValue` | — | `'md'` | Size scale controlling paddings, font sizes, and icon dimensions. |
 | `color` | `ThemeColor` | — | `undefined` | Brand accent applied to the expanded item (title, chevron, and a subtle surface tint). Opt-in — when unset, the open state stays neutral and reads from the bolded title and rotated chevron alone. |
@@ -786,7 +787,8 @@ An interactive component for displaying star ratings and allowing users to provi
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
-| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
 | `required` | `boolean` | — | `false` | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
 | `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
 | `name` | `string` | — | — | Field name for form integration. |

@@ -3,7 +3,7 @@
 # plocks-layout — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.2.0` — the same data behind
+`@plocks/ui@0.3.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -114,6 +114,8 @@ Block is a layout primitive for building styled views.
 | `onLongPress` | `PressableProps['onLongPress']` | — | — |  |
 | `onPressIn` | `PressableProps['onPressIn']` | — | — |  |
 | `onPressOut` | `PressableProps['onPressOut']` | — | — |  |
+| `delayLongPress` | `PressableProps['delayLongPress']` | — | — | Milliseconds before `onLongPress` fires. |
+| `pressedStyle` | `StyleProp<ViewStyle>` | — | — | Style while pressed. A pressable Block has no press feedback without it. |
 | `onMouseEnter` | `() => void` | — | — | Web pointer entry on the rendered root. |
 | `onMouseLeave` | `() => void` | — | — | Web pointer exit on the rendered root. |
 | `disabled` | `PressableProps['disabled']` | — | — |  |
@@ -189,7 +191,7 @@ Block is a layout primitive for building styled views.
 
 ## Card
 
-The Card component provides a flexible container for displaying content.
+The Card component provides a flexible container for displaying content.  ## Selection  Card forwards `role` and `aria-*` to its root, so a selectable card needs no extra prop. Give it a role that has a selected state and pass `aria-selected`:  ```tsx <Card role="option" aria-selected={selected} onPress={() => setSelected(!selected)}>   <Text>Pro plan</Text> </Card> ```  Use `role="radio"` with `aria-checked` for single-choice groups.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -210,7 +212,12 @@ The Card component provides a flexible container for displaying content.
 | `clip` | `boolean` | — | — | Clip children to the card's radius. Turn this on when a `Card.Section` carries full-bleed content (image, code surface) that would otherwise square off the card's rounded corners. Off by default so overlays that escape the card — menus, popovers, tooltips — keep working. |
 | `padding` | `SizeValue` | — | — | Internal padding. Accepts a size token (`'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl'`) or a pixel number. |
 | `onPress` | `() => void` | — | — | Makes the card a button (or the given `role`); it is focusable and activates with Enter/Space on web. |
-| `disabled` | `boolean` | — | — | Disables `onPress` and marks the card `aria-disabled`. |
+| `onLongPress` | `PressableProps['onLongPress']` | — | — | Long-press handler. Like `onPress`, setting it makes the card pressable. |
+| `onPressIn` | `PressableProps['onPressIn']` | — | — | Fires as soon as a press starts. Setting it makes the card pressable. |
+| `onPressOut` | `PressableProps['onPressOut']` | — | — | Fires when a press ends. Setting it makes the card pressable. |
+| `delayLongPress` | `PressableProps['delayLongPress']` | — | — | Milliseconds before `onLongPress` fires. |
+| `pressedStyle` | `StyleProp<ViewStyle>` | — | — | Style while pressed. Replaces the variant's built-in press feedback. |
+| `disabled` | `boolean` | — | — | Disables every press handler and marks the card `aria-disabled`. |
 | `onContextMenu` | `(event: WebMouseEvent) => void` | — | — | Web-only: context-menu (right-click) handler. |
 | `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
 | `testID` | `string` | — | — | Test identifier for the root element. |
@@ -327,6 +334,7 @@ AppShell arranges an app’s header, navigation, aside, footer, and mobile navig
 | `hideTableOfContentsOnMobile` | `boolean` | — | `true` | Hide the table of contents automatically on mobile breakpoints |
 | `tableOfContentsWidth` | `number \| string` | — | `280` | Custom width for the table of contents column |
 | `tableOfContentsWithBorder` | `boolean` | — | `true` | Toggle border between content and table of contents |
+| `resize` | `UseAppShellResizeReturn` | — | — | Resizable sections: the result of `useAppShellResize()`. Each section it names gets a drag handle (`role="separator"`) on its inner edge, and its size comes from the hook instead of the section config while it is resizable (not below the navbar/aside breakpoint, not a native drawer). Web: the shell then writes its geometry as CSS custom properties (`--plocks-shell-navbar-w`, `--plocks-shell-aside-w`, `--plocks-shell-header-h`, `--plocks-shell-footer-h`, `--plocks-shell-content-bottom`) on the shell's root element rather than leaving them to `:root`, and a drag updates them in place without a React render. Content portalled outside the shell cannot see them; read `useAppShellLayout()` there instead. |
 | `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
 | `testID` | `string` | — | — | Test identifier for the root element. |
 | `m` | `number` | — | — | Margin applied to all sides |

@@ -3,7 +3,7 @@
 # plocks-navigation — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.2.0`, `@plocks/spotlight@0.2.0` — the same data behind
+`@plocks/ui@0.3.0`, `@plocks/spotlight@0.3.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -196,6 +196,7 @@ Step-by-step navigation interface, perfect for multi-step forms, wizards, and pr
 | `onStepClick` | `(stepIndex: number) => void` | — | — | Called when step is clicked |
 | `orientation` | `'horizontal' \| 'vertical'` | — | — | Step orientation |
 | `iconPosition` | `'left' \| 'right'` | — | — | Icon position relative to step body |
+| `labelPosition` | `'right' \| 'bottom'` | — | `'bottom'` | Where the label and description sit in a horizontal stepper: `'bottom'` centers them under the step icon, `'right'` places them beside it with the connector running on to the next step. Ignored when `orientation="vertical"` (the label always sits beside the icon there). |
 | `iconSize` | `number` | — | — | Icon size |
 | `size` | `SizeValue` | — | `'md'` | Component size: a size token, or a numeric control height. @default 'md' |
 | `color` | `ColorProp` | — | — | Accent color: a palette name (`'primary'`), a shade (`'primary.6'`) or any CSS color. |
