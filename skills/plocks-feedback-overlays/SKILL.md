@@ -268,8 +268,8 @@ replace the spinner entirely with `loader={<YourThing />}`.
 ## Anything this skill does not cover
 
 This skill covers notifications, modals, anchored overlays, inline messages, and
-loading state. plocks is much larger — 100+ core UI components, 24 chart types,
-and 48 documented hooks. Do not guess an API for something outside this scope;
+loading state. plocks is much larger — 100+ core UI components, 29 chart types,
+and 52 documented hooks. Do not guess an API for something outside this scope;
 fetch the generated docs instead:
 
 | What you need | Where |

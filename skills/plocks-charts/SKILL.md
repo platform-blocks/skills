@@ -1,12 +1,12 @@
 ---
 name: plocks-charts
-description: Add data visualization to a React Native or Expo app with @plocks/charts. Use when installing the charts package, choosing among its 24 chart types (line, bar, area, pie/donut, scatter, sparkline, heatmap, candlestick, sankey, and more), theming charts to match the app via ChartThemeProvider and hostThemeBridge, wiring tooltips/crosshairs/pan-zoom interactions, or rendering streaming/live data.
+description: Add data visualization to a React Native or Expo app with @plocks/charts. Use when installing the charts package, choosing among its 29 chart types (line, bar, area, pie/donut, scatter, sparkline, heatmap, candlestick, sankey, and more), theming charts to match the app via ChartThemeProvider and hostThemeBridge, wiring tooltips/crosshairs/pan-zoom interactions, or rendering streaming/live data.
 ---
 
 # plocks Charts
 
 `@plocks/charts` is a React Native + Web charting library (SVG via
-`react-native-svg`, animations via `react-native-reanimated`) with 24 chart
+`react-native-svg`, animations via `react-native-reanimated`) with 29 chart
 components, a shared interaction engine (tooltips, crosshair, pan/zoom), and a
 theme bridge for host design systems. Docs: https://plocks.dev
 
@@ -155,7 +155,7 @@ supports `keyboardNavigation` and `ariaLabelFormatter(slice, percentage)`.
 ## Anything this skill does not cover
 
 This skill covers the separate `@plocks/charts` package. plocks
-is much larger — 100+ core UI components, 24 chart types, and 48 documented
+is much larger — 100+ core UI components, 29 chart types, and 52 documented
 hooks. Do not guess an API for something outside this scope; fetch the generated
 docs instead:
 
@@ -189,3 +189,14 @@ Notably outside this skill:
   **Bridging chart colors to the app theme** is covered above; the theme object
   itself is in `plocks-theming`. **Placing charts on a screen** →
   `plocks-layout`.
+
+
+## Focused imports and accessible data
+
+Use `import { LineChart } from '@plocks/charts/LineChart'` to keep unrelated
+charts out of the import graph. Root imports remain supported.
+Every chart includes a lazy View data explorer for keyboard, touch, and screen
+readers. Configure `accessibility.summary`, `.labels`, `.rows`, and `.onSelect`;
+pass `accessibility={false}` only when supplying an equivalent data view.
+The explorer uses original data before decimation and renders one selected row
+at a time. `ChartAccessibility` is also a standalone export.

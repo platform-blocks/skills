@@ -63,7 +63,7 @@ Values (`SpacingValue`): a token `'xs'|'sm'|'md'|'lg'|'xl'|'2xl'|'3xl'`, a numbe
 (`gap="md"` or `gap={16}`). Percentages/strings like `'10%'` are NOT valid gap/spacing values.
 
 Sizing props (`LayoutProps`, on Flex/Row/Column/Card/Surface): `fullWidth`, `w`, `h`,
-`maxW`, `minW`, `maxH`, `minH` (React Native `DimensionValue` — numbers or `'50%'`).
+`maw`, `miw`, `mah`, `mih` (React Native `DimensionValue` — numbers or `'50%'`).
 `w` wins over `fullWidth`.
 
 RTL is handled for you: `ml/mr/pl/pr` map to logical start/end, and `Flex` row
@@ -189,7 +189,7 @@ Two ways to build app chrome:
 ## Anything this skill does not cover
 
 This skill covers layout primitives, the responsive system, and app chrome.
-plocks is much larger — 100+ core UI components, 24 chart types, and 48 documented hooks. Do not
+plocks is much larger — 100+ core UI components, 29 chart types, and 52 documented hooks. Do not
 guess an API for something outside this scope; fetch the generated docs instead:
 
 | What you need | Where |

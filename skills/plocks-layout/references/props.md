@@ -3,7 +3,7 @@
 # plocks-layout — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.3.1` — the same data behind
+`@plocks/ui@0.4.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -108,7 +108,7 @@ Block is a layout primitive for building styled views.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `children` | `React.ReactNode` | — | — | Child elements to render inside the block |
-| `component` | `React.ElementType` | — | — | A custom component to render instead of `View`. It receives the resolved `style` and every other forwarded prop. HTML tag names (`'div'`, `'button'`, …) render a `View` — use `role` for semantics. |
+| `component` | `React.ElementType` | — | `View` | A custom component to render instead of `View`. It receives the resolved `style` and every other forwarded prop. HTML tag names (`'div'`, `'button'`, …) render a `View` — use `role` for semantics. |
 | `className` | `string` | — | — | Custom className, forwarded to a custom `component` only (web). |
 | `onPress` | `PressableProps['onPress']` | — | — | Render an interactive Pressable root when supplied. |
 | `onLongPress` | `PressableProps['onLongPress']` | — | — |  |

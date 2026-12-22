@@ -3,14 +3,14 @@
 # plocks-forms — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.3.1`, `@plocks/dates@0.3.1` — the same data behind
+`@plocks/ui@0.4.0`, `@plocks/dates@0.4.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
 these tables cannot: how the pieces compose, which defaults matter, and the
 gotchas. Read `api.md` first; come here for the complete surface of one prop.
 
-Components in this skill: `Form`, `ControlField`, `Input`, `TextArea`, `NumberInput`, `Select`, `AutoComplete`, `Checkbox`, `Radio`, `Switch`, `SegmentedControl`, `Slider`, `PinInput`, `PhoneInput`, `ColorInput`, `FileInput`, `DatePickerInput`, `TimePickerInput`, `Search`.
+Components in this skill: `Form`, `ControlField`, `Input`, `TextArea`, `NumberInput`, `Select`, `AutoComplete`, `Checkbox`, `Radio`, `Switch`, `SegmentedControl`, `Slider`, `PinInput`, `PhoneInput`, `ColorInput`, `FileInput`, `DatePickerInput`, `TimePickerInput`, `MaskedDateInput`, `WeekPickerInput`, `QuarterPickerInput`, `Mentions`, `Search`.
 
 ## Form
 
@@ -18,10 +18,10 @@ Form manages values, validation, and submission state for a group of inputs.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `initialValues` | `FormValues` | — | — | Initial form values |
-| `validationSchema` | `ValidationSchema` | — | — | Form validation schema |
-| `onSubmit` | `(values: FormValues) => void \| Promise<void>` | — | — | Submit handler |
-| `validate` | `(values: FormValues) => Record<string, string> \| Promise<Record<string, string>>` | — | — | Validation handler |
+| `initialValues` | `T` | — | — | Initial form values |
+| `validationSchema` | `ValidationSchema<T>` | — | — | Form validation schema |
+| `onSubmit` | `(values: T) => void \| Promise<void>` | — | — | Submit handler |
+| `validate` | `(values: T) => Record<string, string> \| Promise<Record<string, string>>` | — | — | Validation handler |
 | `disabled` | `boolean` | — | — | Whether form is disabled |
 | `validateOnChange` | `boolean` | — | — | Whether to validate on change |
 | `validateOnBlur` | `boolean` | — | — | Whether to validate on blur |
@@ -444,7 +444,7 @@ Select provides a dropdown interface for choosing from predefined options. It su
 | `defaultValue` | `T \| null` | — | — | Initial value when the component manages its own state. |
 | `onChange` | `(value: T \| null, option: SelectOption<T> \| null) => void` | — | — | Called with the new value and its option (`null, null` when cleared). |
 | `options` | `SelectOption<T>[]` | yes | — | Collection of options available to choose from. |
-| `placeholder` | `string` | — | `'Select…'` | Placeholder text shown when no value is selected. |
+| `placeholder` | `string` | — | `translateBuiltin('plocks.select')` | Placeholder text shown when no value is selected. |
 | `searchable` | `boolean` | — | `false` | Adds a filter input at the top of the dropdown. |
 | `searchPlaceholder` | `string` | — | `'Search…'` | Placeholder of the filter input. @default 'Search…' |
 | `nothingFoundMessage` | `string` | — | `'Nothing found'` | Shown when the filter matches nothing. @default 'Nothing found' |
@@ -508,7 +508,7 @@ Select provides a dropdown interface for choosing from predefined options. It su
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
 | `placeholderTextColor` | `string` | — | — | Falls back to `theme.text.muted`. |
-| `clearButtonLabel` | `string` | — | `'Clear selection'` |  |
+| `clearButtonLabel` | `string` | — | `translateBuiltin('plocks.clear_selection')` |  |
 | `onClear` | `() => void` | — | — |  |
 | `startSection` | `React.ReactNode` | — | — |  |
 | `startSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
@@ -531,7 +531,7 @@ Provide search functionality with suggestions, supporting single/multi-select, a
 | `showSuggestionsOnFocus` | `boolean` | — | `true` | Whether to show suggestions on focus (default: true) |
 | `renderEmptyState` | `() => React.ReactNode` | — | — | Custom empty state component |
 | `renderLoadingState` | `() => React.ReactNode` | — | — | Custom loading state component |
-| `filter` | `(item: AutoCompleteOption, query: string) => boolean` | — | `defaultFilter` | Filter function for local data |
+| `filter` | `(item: AutoCompleteOption, query: string) => boolean` | — | — | Filter function for local data |
 | `highlightMatches` | `boolean` | — | `true` | Whether to highlight matching text |
 | `highlightColor` | `string` | — | — | Text color for the matched substring when `highlightMatches` is on. Defaults to the theme's link (accent text) color. |
 | `highlightBackgroundColor` | `string` | — | `'transparent'` | Background color painted behind the matched substring (default: transparent — the match is distinguished by color and weight). |
@@ -561,7 +561,7 @@ Provide search functionality with suggestions, supporting single/multi-select, a
 | `placeholder` | `string` | — | — |  |
 | `placeholderTextColor` | `string` | — | — | Falls back to `theme.text.muted`. |
 | `clearable` | `boolean` | — | `false` | Show a clear button while the field has a value. |
-| `clearButtonLabel` | `string` | — | `'Clear input'` |  |
+| `clearButtonLabel` | `string` | — | `translateBuiltin('plocks.clear_input')` |  |
 | `onClear` | `() => void` | — | — |  |
 | `onEnter` | `() => void` | — | — | Called when Enter is pressed. |
 | `startSection` | `React.ReactNode` | — | — |  |
@@ -1061,11 +1061,16 @@ PinInput provides a sequence of fields for entering a PIN or verification code.
 
 ## PhoneInput
 
-The `PhoneInput` component provides a flexible way to capture telephone numbers with built-in masking and formatting.
+The `PhoneInput` component provides a flexible way to capture telephone numbers with built-in masking and formatting. Set `withExtension` to show a separate extension field. `onChange` includes `meta.extension`, while `meta.e164` continues to contain only the base number. Use `extension` and `onExtensionChange` for controlled extension digits.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `id` | `string` | — | — | Id of the TextInput; label/error ids derive from it. Generated when omitted. |
+| `withExtension` | `boolean` | — | `false` | Show a separate extension field. Extensions are excluded from E.164. |
+| `extension` | `string` | — | — |  |
+| `defaultExtension` | `string` | — | `''` |  |
+| `onExtensionChange` | `(extension: string) => void` | — | — |  |
+| `extensionLabel` | `string` | — | `t('plocks.phone_extension')` |  |
 | `value` | `string` | — | — | Phone number value (digits only). Omit for an uncontrolled field. |
 | `defaultValue` | `string` | — | — | Initial value while uncontrolled. |
 | `onChange` | `(raw: string, formatted: string, meta: PhoneChangeMeta) => void` | — | — | Change handler receiving (nationalDigits, formattedDisplay, meta) |
@@ -1467,6 +1472,298 @@ TimePickerInput opens a time picker from a form field and displays the selected 
 | `minuteStep` | `number` | — | `5` |  |
 | `secondStep` | `number` | — | `5` |  |
 | `columnWidth` | `number` | — | `88` | Width of each scroll column (hours/minutes/seconds). |
+
+## MaskedDateInput
+
+`import { MaskedDateInput } from '@plocks/dates';` — a separate package from `@plocks/ui`.
+
+Enter a date in locale-ordered day, month and year fields, paste a complete date, or choose one from the calendar. Incomplete or invalid input yields a null value. Enable withTime for hours and minutes.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `Date \| null` | — | — |  |
+| `defaultValue` | `Date \| null` | — | — |  |
+| `onChange` | `(date: Date \| null) => void` | — | — |  |
+| `locale` | `string` | — | — |  |
+| `fieldOrder` | `readonly [DateSegment, DateSegment, DateSegment]` | — | — |  |
+| `separator` | `string` | — | — |  |
+| `withTime` | `boolean` | — | — |  |
+| `withCalendar` | `boolean` | — | — |  |
+| `minDate` | `Date` | — | — |  |
+| `maxDate` | `Date` | — | — |  |
+| `invalidMessage` | `string` | — | — |  |
+| `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
+| `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
+| `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
+| `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
+| `disabled` | `boolean` | — | — |  |
+| `readOnly` | `boolean` | — | — |  |
+| `size` | `SizeValue` | — | — |  |
+| `accessibilityLabel` | `string` | — | — | Overrides the accessible name composed from `label`. |
+| `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+
+## WeekPickerInput
+
+`import { WeekPickerInput } from '@plocks/dates';` — a separate package from `@plocks/ui`.
+
+Select weeks individually, in multiples, or as a range. Each selected value is a Date at the start of the week. Set firstDayOfWeek on the picker to choose the week boundary.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `weekPickerProps` | `Omit<WeekPickerProps, 'value' \| 'onChange' \| 'defaultValue' \| 'type'>` | — | — |  |
+| `locale` | `string` | — | — |  |
+| `formatValue` | `(date: Date) => string` | — | — |  |
+| `dropdownType` | `'modal' \| 'popover'` | — | — |  |
+| `modalTitle` | `string` | — | — |  |
+| `closeOnSelect` | `boolean` | — | — |  |
+| `onOpen` | `() => void` | — | — |  |
+| `onClose` | `() => void` | — | — |  |
+| `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
+| `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
+| `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
+| `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
+| `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
+| `disabled` | `boolean` | — | — |  |
+| `readOnly` | `boolean` | — | — |  |
+| `size` | `SizeValue` | — | — |  |
+| `radius` | `RadiusValue` | — | — |  |
+| `variant` | `FieldVariant` | — | — |  |
+| `name` | `string` | — | — | Field name for form integration. |
+| `accessibilityLabel` | `string` | — | — | Overrides the accessible name composed from `label`. |
+| `accessibilityHint` | `string` | — | — |  |
+| `keyboardFocusId` | `string` | — | — | Identifier used with KeyboardManagerProvider to request refocus. |
+| `labelProps` | `Omit<TextProps, 'children'>` | — | — | Props applied to the label `<Text>`. |
+| `descriptionProps` | `Omit<TextProps, 'children'>` | — | — | Props applied to the description `<Text>`. |
+| `onFocus` | `() => void` | — | — |  |
+| `onBlur` | `() => void` | — | — |  |
+| `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+| `m` | `number` | — | — | Margin applied to all sides |
+| `mt` | `number` | — | — | Margin applied to the top side |
+| `mr` | `number` | — | — | Margin applied to the right side |
+| `mb` | `number` | — | — | Margin applied to the bottom side |
+| `ml` | `number` | — | — | Margin applied to the left side |
+| `mx` | `number` | — | — | Horizontal margin applied to left and right sides |
+| `my` | `number` | — | — | Vertical margin applied to top and bottom sides |
+| `p` | `number` | — | — | Padding applied to all sides |
+| `pt` | `number` | — | — | Padding applied to the top side |
+| `pr` | `number` | — | — | Padding applied to the right side |
+| `pb` | `number` | — | — | Padding applied to the bottom side |
+| `pl` | `number` | — | — | Padding applied to the left side |
+| `px` | `number` | — | — | Horizontal padding applied to left and right sides |
+| `py` | `number` | — | — | Vertical padding applied to top and bottom sides |
+| `w` | `DimensionProp` | — | — | Width |
+| `h` | `DimensionProp` | — | — | Height |
+| `miw` | `DimensionProp` | — | — | Minimum width |
+| `maw` | `DimensionProp` | — | — | Maximum width |
+| `mih` | `DimensionProp` | — | — | Minimum height |
+| `mah` | `DimensionProp` | — | — | Maximum height |
+| `bg` | `ThemeColor` | — | — | Background: a `theme.backgrounds` token (`'surface'`, `'subtle'`, `'elevated'`…), a palette name (its subtle tint), `'primary.5'` shade syntax, or any CSS color. |
+| `opacity` | `number` | — | — | Opacity, `0`–`1` |
+| `lightHidden` | `boolean` | — | — | Do not render in the light color scheme. |
+| `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
+| `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
+| `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
+| `disclaimer` | `React.ReactNode` | — | — |  |
+| `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `placeholder` | `string` | — | — |  |
+| `placeholderTextColor` | `string` | — | — | Falls back to `theme.text.muted`. |
+| `clearable` | `boolean` | — | — | Show a clear button while the field has a value. |
+| `clearButtonLabel` | `string` | — | — |  |
+| `onClear` | `() => void` | — | — |  |
+| `startSection` | `React.ReactNode` | — | — |  |
+| `endSection` | `React.ReactNode` | — | — |  |
+| `startSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
+| `endSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
+| `type` | `CalendarType` | — | — |  |
+| `value` | `CalendarValue` | — | — |  |
+| `defaultValue` | `CalendarValue` | — | — |  |
+| `onChange` | `(value: CalendarValue) => void` | — | — |  |
+
+## QuarterPickerInput
+
+`import { QuarterPickerInput } from '@plocks/dates';` — a separate package from `@plocks/ui`.
+
+Select quarters individually, in multiples, or as a range. Each selected value is a Date at the start of the quarter.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `quarterPickerProps` | `Omit<QuarterPickerProps, 'value' \| 'onChange' \| 'defaultValue' \| 'type'>` | — | — |  |
+| `locale` | `string` | — | — |  |
+| `formatValue` | `(date: Date) => string` | — | — |  |
+| `dropdownType` | `'modal' \| 'popover'` | — | — |  |
+| `modalTitle` | `string` | — | — |  |
+| `closeOnSelect` | `boolean` | — | — |  |
+| `onOpen` | `() => void` | — | — |  |
+| `onClose` | `() => void` | — | — |  |
+| `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
+| `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
+| `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
+| `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
+| `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
+| `disabled` | `boolean` | — | — |  |
+| `readOnly` | `boolean` | — | — |  |
+| `size` | `SizeValue` | — | — |  |
+| `radius` | `RadiusValue` | — | — |  |
+| `variant` | `FieldVariant` | — | — |  |
+| `name` | `string` | — | — | Field name for form integration. |
+| `accessibilityLabel` | `string` | — | — | Overrides the accessible name composed from `label`. |
+| `accessibilityHint` | `string` | — | — |  |
+| `keyboardFocusId` | `string` | — | — | Identifier used with KeyboardManagerProvider to request refocus. |
+| `labelProps` | `Omit<TextProps, 'children'>` | — | — | Props applied to the label `<Text>`. |
+| `descriptionProps` | `Omit<TextProps, 'children'>` | — | — | Props applied to the description `<Text>`. |
+| `onFocus` | `() => void` | — | — |  |
+| `onBlur` | `() => void` | — | — |  |
+| `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+| `m` | `number` | — | — | Margin applied to all sides |
+| `mt` | `number` | — | — | Margin applied to the top side |
+| `mr` | `number` | — | — | Margin applied to the right side |
+| `mb` | `number` | — | — | Margin applied to the bottom side |
+| `ml` | `number` | — | — | Margin applied to the left side |
+| `mx` | `number` | — | — | Horizontal margin applied to left and right sides |
+| `my` | `number` | — | — | Vertical margin applied to top and bottom sides |
+| `p` | `number` | — | — | Padding applied to all sides |
+| `pt` | `number` | — | — | Padding applied to the top side |
+| `pr` | `number` | — | — | Padding applied to the right side |
+| `pb` | `number` | — | — | Padding applied to the bottom side |
+| `pl` | `number` | — | — | Padding applied to the left side |
+| `px` | `number` | — | — | Horizontal padding applied to left and right sides |
+| `py` | `number` | — | — | Vertical padding applied to top and bottom sides |
+| `w` | `DimensionProp` | — | — | Width |
+| `h` | `DimensionProp` | — | — | Height |
+| `miw` | `DimensionProp` | — | — | Minimum width |
+| `maw` | `DimensionProp` | — | — | Maximum width |
+| `mih` | `DimensionProp` | — | — | Minimum height |
+| `mah` | `DimensionProp` | — | — | Maximum height |
+| `bg` | `ThemeColor` | — | — | Background: a `theme.backgrounds` token (`'surface'`, `'subtle'`, `'elevated'`…), a palette name (its subtle tint), `'primary.5'` shade syntax, or any CSS color. |
+| `opacity` | `number` | — | — | Opacity, `0`–`1` |
+| `lightHidden` | `boolean` | — | — | Do not render in the light color scheme. |
+| `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
+| `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
+| `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
+| `disclaimer` | `React.ReactNode` | — | — |  |
+| `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `placeholder` | `string` | — | — |  |
+| `placeholderTextColor` | `string` | — | — | Falls back to `theme.text.muted`. |
+| `clearable` | `boolean` | — | — | Show a clear button while the field has a value. |
+| `clearButtonLabel` | `string` | — | — |  |
+| `onClear` | `() => void` | — | — |  |
+| `startSection` | `React.ReactNode` | — | — |  |
+| `endSection` | `React.ReactNode` | — | — |  |
+| `startSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
+| `endSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
+| `type` | `CalendarType` | — | — |  |
+| `value` | `CalendarValue` | — | — |  |
+| `defaultValue` | `CalendarValue` | — | — |  |
+| `onChange` | `(value: CalendarValue) => void` | — | — |  |
+
+## Mentions
+
+Type @ to select a person in a message. The value contains the displayed text and the stable ID and text offsets of each mention.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `MentionsValue` | — | — |  |
+| `defaultValue` | `MentionsValue` | — | — |  |
+| `onChange` | `(value: MentionsValue) => void` | — | — |  |
+| `suggestions` | `Readonly<Record<string, readonly MentionOption[]>>` | yes | — | Suggestions indexed by trigger, e.g. { '@': people, '#': channels }. |
+| `suggestionsPosition` | `'above' \| 'below'` | — | — |  |
+| `limit` | `number` | — | — |  |
+| `id` | `string` | — | — | Id of the TextInput; label/error ids derive from it. Generated when omitted. |
+| `rows` | `number` | — | — | Number of visible text rows (default 3). |
+| `minRows` | `number` | — | — | Minimum number of rows while `autoResize` is on. |
+| `maxRows` | `number` | — | — | Maximum number of rows while `autoResize` is on (then it scrolls). |
+| `autoResize` | `boolean` | — | — | Grow and shrink with the content, between `minRows` and `maxRows`. |
+| `maxLength` | `number` | — | — | Character limit |
+| `showCharCounter` | `boolean` | — | — | Show a `count/maxLength` counter under the field (needs `maxLength`). |
+| `h` | `number` | — | — | Fixed height of the text box in px (overrides `rows`, and the fill from `flex`). Sizes the box, not the root. |
+| `flex` | `number` | — | — | Flex factor: the field fills its parent's height (in a column) and the text box takes whatever the label and footer leave, instead of sizing to `rows`. |
+| `focused` | `boolean` | — | — | Force the focused look regardless of real focus (`false` keeps the ring off). |
+| `resize` | `'none' \| 'vertical' \| 'horizontal' \| 'both'` | — | — | Whether the user may resize the field (web only; CSS `resize`). Default `'none'`. |
+| `textInputProps` | `ExtendedTextInputProps` | — | — | Additional TextInput props. `onFocus` / `onBlur` here receive the native event. |
+| `autoCapitalize` | `RNTextInputProps['autoCapitalize']` | — | — | Text auto-capitalization behavior |
+| `autoCorrect` | `boolean` | — | — | Whether to enable auto-correct |
+| `autoFocus` | `boolean` | — | — | Whether to auto-focus on mount |
+| `returnKeyType` | `RNTextInputProps['returnKeyType']` | — | — | Return key type for soft keyboard |
+| `blurOnSubmit` | `boolean` | — | — | Whether to blur on submit |
+| `selectTextOnFocus` | `boolean` | — | — | Select all text on focus |
+| `textContentType` | `RNTextInputProps['textContentType']` | — | — | iOS text content type for autofill |
+| `textAlign` | `RNTextInputProps['textAlign']` | — | — | Text alignment |
+| `spellCheck` | `boolean` | — | — | Whether spell check is enabled |
+| `inputMode` | `RNTextInputProps['inputMode']` | — | — | Input mode (modern alternative to keyboardType) |
+| `enterKeyHint` | `RNTextInputProps['enterKeyHint']` | — | — | Enter key hint |
+| `selectionColor` | `string` | — | — | Color of the text selection handles and highlight |
+| `showSoftInputOnFocus` | `boolean` | — | — | Whether to show the soft keyboard on focus |
+| `editable` | `boolean` | — | — | Passthrough to the TextInput. Prefer `readOnly`; `editable={false}` behaves the same. |
+| `scrollEnabled` | `boolean` | — | — | Whether the text scrolls inside the field (defaults to `!autoResize`). |
+| `placeholder` | `string` | — | — |  |
+| `placeholderTextColor` | `string` | — | — | Falls back to `theme.text.muted`. |
+| `clearable` | `boolean` | — | — | Show a clear button while the field has a value. |
+| `clearButtonLabel` | `string` | — | — |  |
+| `onClear` | `() => void` | — | — |  |
+| `startSection` | `React.ReactNode` | — | — |  |
+| `endSection` | `React.ReactNode` | — | — |  |
+| `startSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
+| `endSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
+| `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
+| `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
+| `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
+| `success` | `boolean \| React.ReactNode` | — | — | Success state: the frame border takes the theme's success color and a node/string renders as a success message in place of the helper text. `error` wins while both are set. |
+| `helperText` | `React.ReactNode` | — | — | Helper text rendered under the control when there is no error or success message. |
+| `required` | `boolean` | — | — | Marks the field required (announced; shows an asterisk unless `withAsterisk` is false). |
+| `withAsterisk` | `boolean` | — | — | Show the required asterisk. Defaults to `required`. |
+| `disabled` | `boolean` | — | — |  |
+| `readOnly` | `boolean` | — | — |  |
+| `size` | `SizeValue` | — | — |  |
+| `radius` | `RadiusValue` | — | — |  |
+| `variant` | `FieldVariant` | — | — |  |
+| `name` | `string` | — | — | Field name for form integration. |
+| `accessibilityLabel` | `string` | — | — | Overrides the accessible name composed from `label`. |
+| `accessibilityHint` | `string` | — | — |  |
+| `keyboardFocusId` | `string` | — | — | Identifier used with KeyboardManagerProvider to request refocus. |
+| `labelProps` | `Omit<TextProps, 'children'>` | — | — | Props applied to the label `<Text>`. |
+| `descriptionProps` | `Omit<TextProps, 'children'>` | — | — | Props applied to the description `<Text>`. |
+| `onFocus` | `() => void` | — | — |  |
+| `onBlur` | `() => void` | — | — |  |
+| `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+| `m` | `number` | — | — | Margin applied to all sides |
+| `mt` | `number` | — | — | Margin applied to the top side |
+| `mr` | `number` | — | — | Margin applied to the right side |
+| `mb` | `number` | — | — | Margin applied to the bottom side |
+| `ml` | `number` | — | — | Margin applied to the left side |
+| `mx` | `number` | — | — | Horizontal margin applied to left and right sides |
+| `my` | `number` | — | — | Vertical margin applied to top and bottom sides |
+| `p` | `number` | — | — | Padding applied to all sides |
+| `pt` | `number` | — | — | Padding applied to the top side |
+| `pr` | `number` | — | — | Padding applied to the right side |
+| `pb` | `number` | — | — | Padding applied to the bottom side |
+| `pl` | `number` | — | — | Padding applied to the left side |
+| `px` | `number` | — | — | Horizontal padding applied to left and right sides |
+| `py` | `number` | — | — | Vertical padding applied to top and bottom sides |
+| `w` | `DimensionProp` | — | — | Width |
+| `miw` | `DimensionProp` | — | — | Minimum width |
+| `maw` | `DimensionProp` | — | — | Maximum width |
+| `mih` | `DimensionProp` | — | — | Minimum height |
+| `mah` | `DimensionProp` | — | — | Maximum height |
+| `bg` | `ThemeColor` | — | — | Background: a `theme.backgrounds` token (`'surface'`, `'subtle'`, `'elevated'`…), a palette name (its subtle tint), `'primary.5'` shade syntax, or any CSS color. |
+| `opacity` | `number` | — | — | Opacity, `0`–`1` |
+| `lightHidden` | `boolean` | — | — | Do not render in the light color scheme. |
+| `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
+| `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
+| `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
+| `disclaimer` | `React.ReactNode` | — | — |  |
+| `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
 
 ## Search
 

@@ -43,17 +43,17 @@ All components import from `@plocks/ui` unless a subpath is noted. Every prop be
 | --- | --- | --- |
 | `name` | `string` | Injected into `Form.Input`/`Form.Label`/`Form.Error` children (child's own props win) |
 | `dependsOn` | `Array<{ field, condition(value, formValues), action: 'show'\|'hide'\|'enable'\|'disable'\|'require' }>` | Conditional visibility/enablement/required based on other fields — implemented |
-| `validateWhen`, `validation` | — | Present in the type but **not implemented** by `FormField`; use `validationSchema` |
+| `validateWhen`, `validation` | — | Field-level rules and their condition; run alongside `validationSchema` |
 
-Injection targets are matched by displayName/reference (`FormInput`, `FormError`, `FormLabel`); other children (including plain `Input`) pass through untouched — they get no value binding.
+Form.Field provides field context to Form.Input, Form.Label and Form.Error. Plain Input still needs explicit form bindings.
 
 ### Form.Input (FormInputProps)
 
-`{ name?: string } & InputProps` (index signature). Inside a form context with a `name`, renders `<Input {...inputProps} {...getFieldProps(name)} />` — field props are spread **last**, so the form's `value`/`onChangeText`/`onBlur`/`error` override yours. Outside a context (or without `name`) it degrades to a plain `Input`. Forwards ref to the underlying `TextInput`.
+`Form.Input` uses its explicit `name` or the enclosing field name, binds value/change/blur, and forwards its ref. Explicit error props take priority; a labelled Form.Field renders its own error. Outside a form context it renders an ordinary Input.
 
 ### Form.Label (FormLabelProps)
 
-`htmlFor?: string` (unused for a11y currently), `required?: boolean` (renders red ` *`), `children`. Static 14px semibold `<Text>`.
+`htmlFor` or the enclosing field name provides a stable ID referenced by Form.Input via `aria-labelledby`. The label uses theme typography, and the required marker is decorative on web.
 
 ### Form.Error (FormErrorProps)
 
