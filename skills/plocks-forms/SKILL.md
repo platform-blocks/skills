@@ -48,12 +48,14 @@ Four reference files sit alongside this one:
 
 Submission (`Form.Submit` press or `submitForm()`): marks all schema fields touched, runs `validate` + the schema, stores errors, and calls `onSubmit(values)` **only if there are no errors**.
 
+Async validation keeps the latest field response and discards obsolete responses after edits or resets. Submit validates a snapshot, cancels that submission if values change during validation, and deduplicates repeated presses. Rejected custom validators use their rule message. `Form` infers values from `initialValues`; use `useFormContext<Values>()` to type-check field names and values in custom controls.
+
 ### Form gotchas (verified against source)
 
-- `Form.Field` injects only `name`/`disabled`/`required`, and only into `Form.Input`, `Form.Label`, `Form.Error` children. A plain `<Input>` inside `Form.Field` renders but is **not bound** to form state — use `Form.Input`, or bind manually with `useFormContext().getFieldProps(name)`.
+- `Form.Field` shares `name`/`disabled`/`required` through context with `Form.Input`, `Form.Label`, and `Form.Error`. A plain `<Input>` inside `Form.Field` renders but is **not bound** to form state — use `Form.Input`, or bind manually with `useFormContext().getFieldProps(name)`.
 - `getFieldProps(name)` returns `{ value, onChangeText, onBlur, error, name }` — `error` is only exposed once the field is `touched`, and `value` falls back to `''`. That contract fits `Input`/`PasswordInput`/`TextArea`/`AutoComplete`. Other controls use different prop names (below), so wire them with `values`, `setFieldValue`, `setFieldTouched` from `useFormContext()` instead.
-- `Form.Submit` renders a `Button` with `title` = its children (string only; anything else renders literal "Submit"). It disables itself while `isSubmitting`, when the form is `disabled`, or when `isValid` is false.
-- `Form.Field`'s `dependsOn` (show/hide/enable/disable/require based on other fields) works; its `validation` and `validateWhen` props exist in the types but are **not wired up** — put rules in `validationSchema`.
+- `Form.Submit` renders a `Button` with its children and shows loading while submission is pending. It disables itself while `isSubmitting`, when the form is `disabled`, or when `isValid` is false.
+- `Form.Field`'s `dependsOn` (show/hide/enable/disable/require based on other fields) works; `validation` adds field-level rules, and `validateWhen` conditionally runs them alongside `validationSchema`.
 - The `validation` prop on `InputProps` is accepted but currently **inert** on `Input` — validation lives at the Form level or in your own state logic.
 - A `required` rule passes for `false` (it only rejects `undefined`/`null`/`''`), so validate checkboxes with a `custom` rule: `{ type: 'custom', validator: (v) => v === true, message: '...' }`.
 
@@ -126,8 +128,8 @@ Use them inside `validationSchema` (the `Form` runs `validateValue` per field: o
 ## Anything this skill does not cover
 
 This skill covers form composition, input components, validation, and keyboard
-handling. plocks is much larger — 100+ core UI components, 24 chart types, and
-48 documented hooks. Do not guess an API for something outside this scope;
+handling. plocks is much larger — 100+ core UI components, 29 chart types, and
+52 documented hooks. Do not guess an API for something outside this scope;
 fetch the generated docs instead:
 
 | What you need | Where |

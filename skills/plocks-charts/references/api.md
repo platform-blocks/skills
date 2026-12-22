@@ -263,5 +263,5 @@ undefined).
 `generateTimeTicks`, `createSmoothPath`, `findClosestDataPoint`, ...).
 
 Generated per-chart docs (props tables + examples) live at
-`https://plocks.dev/components/<ChartName>` — e.g.
-`/components/LineChart`.
+`https://plocks.dev/charts/<ChartName>` — e.g.
+`/charts/LineChart`.

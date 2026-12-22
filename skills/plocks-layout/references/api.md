@@ -54,8 +54,8 @@ Flex/Grid/Card etc. Prefer conditional rendering with `useBreakpoint()`.
 | --- | --- | --- |
 | `fullWidth` | `boolean` | `width: '100%'` |
 | `w` / `h` | `DimensionValue` | width / height (`w` overrides `fullWidth`) |
-| `maxW` / `minW` | `DimensionValue` | max/min width |
-| `maxH` / `minH` | `DimensionValue` | max/min height |
+| `maw` / `miw` | `DimensionValue` | max/min width |
+| `mah` / `mih` | `DimensionValue` | max/min height |
 
 ## Flex
 
@@ -182,7 +182,7 @@ plus `component` (element type to render as, default div/View) and `className` (
 Key `BlockStyleProps`: `bg`, `radius` (`SizeValue` tokens or `'full'`),
 `borderWidth`, `borderColor`, `shadow` (0–5 or tokens), `opacity`,
 `w`/`h` (number/string/`'auto'`/`'full'`), `fullWidth`, `fluid` (**flex: 1**),
-`minW/minH/maxW/maxH`, `grow`/`shrink` (boolean or number), `basis`,
+`miw/mih/maw/mah`, `grow`/`shrink` (boolean or number), `basis`,
 `direction`, `align`, `justify`, `wrap` (boolean or value),
 `gap` (default `'sm'`, pass `0` to remove), `position` (`'relative' | 'absolute'`),
 `top/right/bottom/left/start/end`, `zIndex`, `flex` (boolean — render as flex container).

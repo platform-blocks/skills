@@ -3,14 +3,14 @@
 # plocks-feedback-overlays — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.3.1` — the same data behind
+`@plocks/ui@0.4.0`, `@plocks/emoji-picker@0.4.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
 these tables cannot: how the pieces compose, which defaults matter, and the
 gotchas. Read `api.md` first; come here for the complete surface of one prop.
 
-Components in this skill: `Toast`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `ContextMenu`, `Alert`, `Overlay`, `LoadingOverlay`, `Loader`, `Progress`, `Ring`, `Skeleton`.
+Components in this skill: `Toast`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `ContextMenu`, `Alert`, `Overlay`, `LoadingOverlay`, `Loader`, `Progress`, `Ring`, `Skeleton`, `EmojiPickerPopover`.
 
 ## Toast
 
@@ -356,7 +356,7 @@ Alert displays prominent messages with severity styles and optional actions.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `variant` | `AlertVariant` | — | `'light'` |  |
+| `variant` | `AlertVariant` | — | — |  |
 | `color` | `ThemeColor` | — | `'primary'` | Accent color. Without a `severity`, `error` / `warning` colors also make the alert urgent (`role="alert"`); every other color is a polite `role="status"`. |
 | `severity` | `AlertSeverity` | — | — | Severity helper — sets the color, the default icon, and the live-region urgency: `error` / `warning` render `role="alert"` (and are announced on mount on native), `info` / `success` render `role="status"`. Prefer it over `color` when the alert carries a status. |
 | `title` | `string` | — | — |  |
@@ -682,3 +682,61 @@ Skeleton components provide visual placeholders for text, avatars, and blocks to
 | `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+
+## EmojiPickerPopover
+
+`import { EmojiPickerPopover } from '@plocks/emoji-picker';` — a separate package from `@plocks/ui`.
+
+Open an emoji picker from a custom pressable. Desktop uses an anchored popover and small screens use a sheet.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `React.ReactElement` | yes | — | A pressable that forwards onPress and accessibility props. |
+| `opened` | `boolean` | — | — |  |
+| `defaultOpened` | `boolean` | — | — |  |
+| `onOpenChange` | `(opened: boolean) => void` | — | — |  |
+| `closeOnSelect` | `boolean` | — | — |  |
+| `title` | `string` | — | — |  |
+| `position` | `PopoverProps['position']` | — | — |  |
+| `onSelect` | `(selection: EmojiPickerSelection) => void` | yes | — | Called with the selected Unicode emoji and its metadata. |
+| `emojis` | `readonly EmojiPickerItem[]` | — | — | Replace the built-in Unicode catalog with app-specific emoji. |
+| `categoryLabels` | `Record<string, string>` | — | — | Labels for custom category keys. |
+| `skinTone` | `EmojiSkinTone` | — | — | Current skin tone; omit for internal state. 0 means the emoji's default appearance. |
+| `defaultSkinTone` | `EmojiSkinTone` | — | — |  |
+| `onSkinToneChange` | `(tone: EmojiSkinTone) => void` | — | — |  |
+| `recent` | `readonly string[]` | — | — | Most recently selected Unicode strings; omit for internal session recents. |
+| `defaultRecent` | `readonly string[]` | — | — |  |
+| `onRecentChange` | `(recent: string[]) => void` | — | — |  |
+| `maxRecent` | `number` | — | `24` | Maximum number of recent emoji to retain. @default 24 |
+| `searchPlaceholder` | `string` | — | — |  |
+| `emptyText` | `string` | — | — |  |
+| `withBorder` | `boolean` | — | `true` | Draw the picker's own frame: border, radius and elevated background. Pass `false` inside a Popover, Dialog or sheet that already draws one, so the picker sits flush instead of doubling the border. @default true |
+| `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+| `m` | `number` | — | — | Margin applied to all sides |
+| `mt` | `number` | — | — | Margin applied to the top side |
+| `mr` | `number` | — | — | Margin applied to the right side |
+| `mb` | `number` | — | — | Margin applied to the bottom side |
+| `ml` | `number` | — | — | Margin applied to the left side |
+| `mx` | `number` | — | — | Horizontal margin applied to left and right sides |
+| `my` | `number` | — | — | Vertical margin applied to top and bottom sides |
+| `p` | `number` | — | — | Padding applied to all sides |
+| `pt` | `number` | — | — | Padding applied to the top side |
+| `pr` | `number` | — | — | Padding applied to the right side |
+| `pb` | `number` | — | — | Padding applied to the bottom side |
+| `pl` | `number` | — | — | Padding applied to the left side |
+| `px` | `number` | — | — | Horizontal padding applied to left and right sides |
+| `py` | `number` | — | — | Vertical padding applied to top and bottom sides |
+| `w` | `DimensionProp` | — | — | Width |
+| `h` | `DimensionProp` | — | — | Height |
+| `miw` | `DimensionProp` | — | — | Minimum width |
+| `maw` | `DimensionProp` | — | — | Maximum width |
+| `mih` | `DimensionProp` | — | — | Minimum height |
+| `mah` | `DimensionProp` | — | — | Maximum height |
+| `bg` | `ThemeColor` | — | — | Background: a `theme.backgrounds` token (`'surface'`, `'subtle'`, `'elevated'`…), a palette name (its subtle tint), `'primary.5'` shade syntax, or any CSS color. |
+| `opacity` | `number` | — | — | Opacity, `0`–`1` |
+| `lightHidden` | `boolean` | — | — | Do not render in the light color scheme. |
+| `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
+| `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
+| `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |

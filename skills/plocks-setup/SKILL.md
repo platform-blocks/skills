@@ -11,7 +11,7 @@ Use the package manifest for the version being installed as the source of truth 
 
 - For an Expo Router app on iOS, Android, and web, start from [expo-template](https://github.com/platform-blocks/expo-template).
 - For one screen with minimal setup, start from [expo-min-template](https://github.com/platform-blocks/expo-min-template).
-- For other targets, see the [template catalog](https://plocks.dev/getting-started).
+- For other targets, see the [template catalog](https://plocks.dev/getting-started/).
 
 A template already wires the provider, native dependencies, Babel, and any platform-specific bootstrapping. For a hand-built app, follow the steps below.
 
@@ -40,3 +40,14 @@ Use `jest-expo` for an Expo consumer app. Include `@plocks` in `transformIgnoreP
 - Web light flash: check that the pre-hydration script reads the same storage key as `themeModeConfig` and stamps the color-scheme marker before React starts.
 
 For a component outside this skill, use the [docs index](https://plocks.dev/llms.txt) and import it from its owning package.
+
+
+## Built-in control translations
+
+`DEFAULT_COMPONENT_MESSAGES` exports the English `plocks.*` catalog. Add
+translated keys to PlocksProvider `i18nResources`; use `ComponentMessages` to
+check key names. Explicit component labels override built-ins. Missing built-in
+keys fall back to English. `createPseudoLocale()` expands and accents labels
+without changing interpolation tokens. Set direction independently for RTL.
+The docs `/theming` designer exports a typed light/dark theme pair ready for
+`<PlocksProvider theme={appTheme}>`.

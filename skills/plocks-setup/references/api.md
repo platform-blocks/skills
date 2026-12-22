@@ -51,4 +51,4 @@ Adapt the transform allowlist to the native dependencies used by the app. Keep t
 - [UI manifest](https://github.com/platform-blocks/plocks/blob/HEAD/packages/ui/package.json)
 - [Expo Router template](https://github.com/platform-blocks/expo-template)
 - [Minimal Expo template](https://github.com/platform-blocks/expo-min-template)
-- [Getting started](https://plocks.dev/getting-started)
+- [Getting started](https://plocks.dev/getting-started/)

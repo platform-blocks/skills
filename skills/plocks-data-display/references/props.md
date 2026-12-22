@@ -3,14 +3,14 @@
 # plocks-data-display — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.3.1`, `@plocks/qrcode@0.3.1`, `@plocks/code@0.3.1` — the same data behind
+`@plocks/ui@0.4.0`, `@plocks/qrcode@0.4.0`, `@plocks/code@0.4.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
 these tables cannot: how the pieces compose, which defaults matter, and the
 gotchas. Read `api.md` first; come here for the complete surface of one prop.
 
-Components in this skill: `DataTable`, `Table`, `DataList`, `Tree`, `Timeline`, `Accordion`, `Collapse`, `Spoiler`, `ListGroup`, `Badge`, `Chip`, `Avatar`, `Indicator`, `Rating`, `QRCode`, `Markdown`.
+Components in this skill: `DataTable`, `Table`, `DataList`, `Tree`, `Timeline`, `Accordion`, `Collapse`, `Spoiler`, `ListGroup`, `Badge`, `Chip`, `Avatar`, `Indicator`, `Rating`, `QRCode`, `Markdown`, `JsonViewer`, `Diff`.
 
 ## DataTable
 
@@ -23,9 +23,9 @@ DataTable displays tabular data with sorting, pagination, selection, and editabl
 | `columns` | `DataTableColumn<T>[]` | yes | — | Column definitions |
 | `loading` | `boolean` | — | `false` | Loading state |
 | `error` | `string \| null` | — | `null` | Error message (when defined overrides table body) |
-| `emptyMessage` | `string` | — | `'No data available'` | Message to display when there is no data |
+| `emptyMessage` | `string` | — | `translateBuiltin('plocks.no_data_available')` | Message to display when there is no data |
 | `searchable` | `boolean` | — | `true` | Enable global search input |
-| `searchPlaceholder` | `string` | — | `'Search...'` | Placeholder text for global search |
+| `searchPlaceholder` | `string` | — | `translateBuiltin('plocks.search_placeholder')` | Placeholder text for global search |
 | `searchValue` | `string` | — | — | Controlled global search value |
 | `onSearchChange` | `(value: string) => void` | — | — | Global search change handler |
 | `sortBy` | `DataTableSort[]` | — | `NO_SORT` | Current sorting state |
@@ -930,3 +930,37 @@ Markdown component provides a way to render Markdown content with custom styling
 | `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+
+## JsonViewer
+
+`import { JsonViewer } from '@plocks/code';` — a separate package from `@plocks/ui`.
+
+Inspect a JSON value, expand nested arrays and objects, and copy individual values.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `JsonValue` | yes | — |  |
+| `rootLabel` | `string` | — | — |  |
+| `defaultExpandedDepth` | `number` | — | — |  |
+| `withCopy` | `boolean` | — | — |  |
+| `expandAll` | `boolean` | — | — | Expand every branch. Reactive: flipping it back restores the initial expansion. |
+| `virtualized` | `boolean` | — | — | Render rows through a virtualized list, which fills the tree's height (`h`, 320 by default). Disables expand/collapse animation. |
+| `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+| `h` | `DimensionProp` | — | — | Height |
+
+## Diff
+
+`import { Diff } from '@plocks/code';` — a separate package from `@plocks/ui`.
+
+Compare two strings in unified or split view. Use word or character granularity to highlight edits within lines and contextLines to collapse unchanged lines.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `previousValue` | `string` | yes | — |  |
+| `currentValue` | `string` | yes | — |  |
+| `mode` | `'unified' \| 'split'` | — | — |  |
+| `granularity` | `'line' \| 'word' \| 'character'` | — | — |  |
+| `contextLines` | `number` | — | — | Unchanged lines to retain on either side of a change. Defaults to all. |
+| `style` | `StyleProp<ViewStyle>` | — | — |  |
+| `testID` | `string` | — | — |  |
