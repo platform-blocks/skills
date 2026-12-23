@@ -3,7 +3,7 @@
 # plocks-dates — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/dates@0.5.0`, `@plocks/schedule@0.5.0` — the same data behind
+`@plocks/dates@0.5.1`, `@plocks/schedule@0.5.1` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
