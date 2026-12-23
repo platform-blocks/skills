@@ -1,6 +1,6 @@
 {
   "name": "plocks",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Skills for the plocks UI library: setup, theming, layout, forms, dates, charts, overlays, data display, navigation, testing and custom components.",
   "author": {
     "name": "platform-blocks",
