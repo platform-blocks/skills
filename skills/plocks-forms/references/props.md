@@ -3,7 +3,7 @@
 # plocks-forms — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.4.0`, `@plocks/dates@0.4.0` — the same data behind
+`@plocks/ui@0.5.0`, `@plocks/dates@0.5.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -14,17 +14,18 @@ Components in this skill: `Form`, `ControlField`, `Input`, `TextArea`, `NumberIn
 
 ## Form
 
-Form manages values, validation, and submission state for a group of inputs.
+Form manages values, validation, and submission state for a group of inputs, on its own or bound to a `useForm` object passed as `form`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `initialValues` | `T` | — | — | Initial form values |
+| `form` | `UseFormReturn<T, Submitted>` | — | — | A form from `useForm(...)`. When given, the `Form` keeps no state of its own: `Form.Field` / `Form.Input` / `Form.Error` / `Form.Submit` bind to that form's store (each re-renders only when its own slice changes), field names may be nested paths (`user.address.city`, `items.0.name`), and `onSubmit` receives the validated (and `transformValues`-mapped) values. Initial values, validation and validation timing then come from the `useForm` options: `initialValues`, `validate`, `validateOnChange` and `validateOnBlur` on the `Form` are ignored (`validationSchema` and `Form.Field`'s `validation` still apply, on top of the hook's `validate`). |
+| `initialValues` | `T` | — | — | Initial form values. Ignored with `form` (use `useForm({ initialValues })`). |
 | `validationSchema` | `ValidationSchema<T>` | — | — | Form validation schema |
-| `onSubmit` | `(values: T) => void \| Promise<void>` | — | — | Submit handler |
-| `validate` | `(values: T) => Record<string, string> \| Promise<Record<string, string>>` | — | — | Validation handler |
+| `onSubmit` | `(values: Submitted) => void \| Promise<void>` | — | — | Submit handler: called with the values once they are valid. |
+| `validate` | `(values: T) => Record<string, string> \| Promise<Record<string, string>>` | — | — | Validation handler. Ignored with `form` (use `useForm({ validate })`). |
 | `disabled` | `boolean` | — | — | Whether form is disabled |
-| `validateOnChange` | `boolean` | — | — | Whether to validate on change |
-| `validateOnBlur` | `boolean` | — | — | Whether to validate on blur |
+| `validateOnChange` | `boolean` | — | — | Whether to validate on change. Ignored with `form` (use `useForm({ validateInputOnChange })`). |
+| `validateOnBlur` | `boolean` | — | — | Whether to validate on blur. Ignored with `form` (use `useForm({ validateInputOnBlur })`). |
 | `children` | `React.ReactNode` | yes | — | Children components |
 | `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
 | `testID` | `string` | — | — | Test identifier for the root element. |
@@ -108,6 +109,7 @@ ControlField combines a label, description, and a control (Switch, Checkbox, or 
 | `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Input
 
@@ -212,6 +214,7 @@ Input provides a styled text field with labels, validation states, and helper te
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## TextArea
 
@@ -226,6 +229,8 @@ The TextArea component provides a multi-line text input with support for auto-re
 | `autoResize` | `boolean` | — | — | Grow and shrink with the content, between `minRows` and `maxRows`. |
 | `maxLength` | `number` | — | — | Character limit |
 | `showCharCounter` | `boolean` | — | — | Show a `count/maxLength` counter under the field (needs `maxLength`). |
+| `bottomSection` | `ReactNode` | — | `undefined` | Content inside the field frame, under the text: a character counter, a toolbar, attachments. Pressing its empty space focuses the text area. |
+| `bottomSectionPointerEvents` | `'none' \| 'auto'` | — | `'auto'` | `'auto'`: controls in `bottomSection` take presses and only its empty space focuses the text area. `'none'`: the section is display-only and a press anywhere on it focuses the text area. |
 | `h` | `number` | — | — | Fixed height of the text box in px (overrides `rows`, and the fill from `flex`). Sizes the box, not the root. |
 | `flex` | `number` | — | — | Flex factor: the field fills its parent's height (in a column) and the text box takes whatever the label and footer leave, instead of sizing to `rows`. |
 | `focused` | `boolean` | — | — | Force the focused look regardless of real focus (`false` keeps the ring off). |
@@ -308,6 +313,7 @@ The TextArea component provides a multi-line text input with support for auto-re
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## NumberInput
 
@@ -330,6 +336,8 @@ NumberInput provides a numeric field with step controls and optional formatting.
 | `max` | `number` | — | — | Maximum value |
 | `step` | `number` | — | `1` | Step increment |
 | `shiftMultiplier` | `number` | — | `10` | Multiplier applied to the step when using modifier keys |
+| `largeStep` | `number` | — | `step * shiftMultiplier (10 * step)` | Coarse step: Shift + ArrowUp / ArrowDown (or Shift while pressing a step button) and, on web, PageUp / PageDown. |
+| `smallStep` | `number` | — | `undefined` | Fine step: Alt (Option) + ArrowUp / ArrowDown, or Alt while pressing a step button. Usually `step / 10`. Without it Alt steps by `step`. |
 | `precision` | `number` | — | — | Number of decimal places |
 | `thousandSeparator` | `string \| boolean` | — | — | Thousand separator character or boolean to enable default separator |
 | `thousandsGroupStyle` | `ThousandsGroupStyle` | — | `'thousand'` | Thousand grouping strategy |
@@ -341,9 +349,10 @@ NumberInput provides a numeric field with step controls and optional formatting.
 | `startValue` | `number` | — | `0` | Value applied when stepping from an empty state |
 | `stepHoldDelay` | `number` | — | `DEFAULT_STEP_DELAY` | Delay before step-hold behaviour kicks in (ms) |
 | `stepHoldInterval` | `number \| ((stepCount: number) => number)` | — | `DEFAULT_STEP_INTERVAL` | Interval or function controlling step-hold cadence |
-| `withKeyboardEvents` | `boolean` | — | `true` | ArrowUp / ArrowDown step the value (Shift multiplies by `shiftMultiplier`). Default true. |
+| `withKeyboardEvents` | `boolean` | — | `true` | ArrowUp / ArrowDown step the value (Shift: `largeStep`, Alt: `smallStep`; web PageUp / PageDown: `largeStep`). Default true. |
 | `withControls` | `boolean` | — | `false` | Show increment/decrement buttons |
 | `withSideButtons` | `boolean` | — | `false` | Render horizontal decrement/increment buttons flanking the input |
+| `controlsPosition` | `'right' \| 'sides'` | — | `'right'` | Where the `withControls` step buttons sit: `'right'` stacks them at the end of the field; `'sides'` puts − at the start and + at the end, sized for touch (and so shown on native regardless of `hideControlsOnMobile`). |
 | `hideControlsOnMobile` | `boolean` | — | `true` | Whether to hide step controls on mobile |
 | `withDragGesture` | `boolean` | — | `false` | Enable press-drag gesture to adjust value |
 | `dragAxis` | `'horizontal' \| 'vertical'` | — | `'horizontal'` | Axis that determines how drag gestures adjust the value |
@@ -433,6 +442,7 @@ NumberInput provides a numeric field with step controls and optional formatting.
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Select
 
@@ -507,6 +517,7 @@ Select provides a dropdown interface for choosing from predefined options. It su
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 | `placeholderTextColor` | `string` | — | — | Falls back to `theme.text.muted`. |
 | `clearButtonLabel` | `string` | — | `translateBuiltin('plocks.clear_selection')` |  |
 | `onClear` | `() => void` | — | — |  |
@@ -543,6 +554,9 @@ Provide search functionality with suggestions, supporting single/multi-select, a
 | `renderSelectedValue` | `( item: AutoCompleteOption, index: number, context: { onRemove: () => void; disabled: boolean; isFocused: boolean; inputValue: string; source: 'input' \| 'modal'; } ) => React.ReactNode` | — | — | Custom renderer for each selected value chip in multi-select mode |
 | `selectedValuesContainerStyle` | `StyleProp<ViewStyle>` | — | — | Optional style override for the selected values container |
 | `selectedValueChipProps` | `Partial<ChipProps>` | — | — | Additional props applied to the default Chip renderer for selected values |
+| `maxDisplayedValues` | `number` | — | `Infinity` | Multi-select: show at most this many selected values, then a "+N" counter for the rest. The hidden values stay selected. |
+| `maxDisplayedValuesContent` | `React.ReactNode` | — | ``+N` text` | Multi-select: replaces the default "+N" counter shown once `maxDisplayedValues` is exceeded. |
+| `wrapPills` | `boolean` | — | `true` | Multi-select: let selected values wrap onto more rows as they fill the field. `false` keeps them on one line that scrolls horizontally, so the field keeps its height. |
 | `refocusAfterSelect` | `boolean` | — | — | Controls whether the input regains focus after selecting an option |
 | `freeSolo` | `boolean` | — | `false` | Whether to allow free-form input (Enter commits the typed text as an option) |
 | `displayProperty` | `'label' \| 'value'` | — | `'label'` | Which field of the selected option is written into the input: its human-readable `label`, or its `value`. |
@@ -618,6 +632,7 @@ Provide search functionality with suggestions, supporting single/multi-select, a
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Checkbox
 
@@ -686,6 +701,7 @@ Checkbox lets users select options individually or in a group.
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Radio
 
@@ -753,6 +769,7 @@ Radio lets users select one option from a group of choices.
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Switch
 
@@ -822,6 +839,7 @@ Switch components provide a way to toggle between two states, typically represen
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## SegmentedControl
 
@@ -880,6 +898,7 @@ SegmentedControl lets users choose one option from a small set of segments.
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
 | `radius` | `RadiusValue` | — | — | Border radius value - supports size tokens, numbers, and special values |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Slider
 
@@ -898,13 +917,15 @@ Slider lets users select a value or range by moving handles along a track.
 | `largeStep` | `number` | — | — | PageUp / PageDown distance. Default: a tenth of the range. |
 | `orientation` | `'horizontal' \| 'vertical'` | — | `'horizontal'` | Slider orientation. Default `'horizontal'`. |
 | `inverted` | `boolean` | — | `false` | Reverse the direction: the maximum sits at the start (left) of a horizontal slider, or at the bottom of a vertical one. |
-| `trackColor` | `ThemeColor` | — | — | Inactive track color. |
+| `trackColor` | `ThemeColor` | — | `theme.backgrounds.track, else theme.backgrounds.borderStrong` | Inactive track color. |
 | `activeTrackColor` | `ThemeColor` | — | — | Active track color. |
 | `thumbColor` | `ThemeColor` | — | — | Thumb color. |
 | `trackSize` | `number` | — | — | Track thickness (px). |
 | `thumbSize` | `number` | — | — | Thumb diameter (px). |
 | `color` | `ThemeColor` | — | — | Color driving the active track, thumb, and active ticks: a palette token, `'primary.6'` shade syntax, or any CSS color. |
 | `variant` | `SliderVariant` | — | `'default'` | Visual variant of the slider track + thumb. Defaults to `'default'`. |
+| `thumbVariant` | `SliderThumbVariant` | — | `'default'` | Thumb look, layered over `variant`: `'filled'` drops the contrasting ring so the thumb is one block of the active color, `'white'` is a white knob with a subtle border and shadow. |
+| `withThumbHalo` | `boolean` | — | `false` | Show a translucent ring around the thumb while it is dragged or focused. It grows in, or appears at once under reduced motion. |
 | `trackStyle` | `StyleProp<ViewStyle>` | — | — | Additional styling for the inactive track. |
 | `activeTrackStyle` | `StyleProp<ViewStyle>` | — | — | Additional styling for the active track. |
 | `thumbStyle` | `StyleProp<ViewStyle>` | — | — | Additional styling for the thumb(s). |
@@ -975,6 +996,7 @@ Slider lets users select a value or range by moving handles along a track.
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## PinInput
 
@@ -1058,6 +1080,7 @@ PinInput provides a sequence of fields for entering a PIN or verification code.
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## PhoneInput
 
@@ -1145,6 +1168,7 @@ The `PhoneInput` component provides a flexible way to capture telephone numbers 
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## ColorInput
 
@@ -1160,6 +1184,7 @@ ColorInput combines a hex field with a palette of preset colors.
 | `swatches` | `string[]` | — | — | Predefined color swatches to show |
 | `swatchLabels` | `Record<string, string>` | — | — | Readable names for the swatches, keyed by color (e.g. `{ '#FF6B6B': 'Coral' }`). Defaults to the color string. |
 | `withSwatches` | `boolean` | — | — | Whether to show the swatch dropdown (and its toggle button) |
+| `swatchesPerRow` | `number` | — | `undefined (as many as fit)` | Fixed number of swatches per row. The anchored dropdown is then sized to the grid (never narrower than the field with `dropdownFullWidth`). Without it the swatches wrap to the dropdown's width. |
 | `dropdownFullWidth` | `boolean` | — | `false` | Size the anchored dropdown exactly to the field's width (the swatch grid fills it) instead of at least 320px. `fullWidth` stretches the field itself. |
 | `placement` | `PlacementType` | — | — | Dropdown placement |
 | `flip` | `boolean` | — | — | Whether to flip placement when no space |
@@ -1222,6 +1247,7 @@ ColorInput combines a hex field with a palette of preset colors.
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 | `placeholder` | `string` | — | — |  |
 | `placeholderTextColor` | `string` | — | — | Falls back to `theme.text.muted`. |
 | `clearable` | `boolean` | — | — | Show a clear button while the field has a value. |
@@ -1306,6 +1332,7 @@ The FileInput component provides a user-friendly interface for file uploads with
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## DatePickerInput
 
@@ -1321,7 +1348,10 @@ DatePickerInput opens a calendar from a form field to select a date.
 | `type` | `CalendarType` | — | `'single'` | Selection behavior |
 | `calendarProps` | `Partial<CoreCalendarProps>` | — | — | Pass-through customization for underlying Calendar |
 | `displayFormat` | `string` | — | `'MMMM d` | Format string for displaying value in the input (tokens: yyyy, yy, MMMM, MMM, MM, M, dd, d). |
-| `dropdownType` | `'modal' \| 'popover'` | — | `'modal'` | `modal` (default): a centered sheet. `popover`: a dropdown anchored to the field on desktop web (the sheet on native and small screens). |
+| `valueDisplay` | `'text' \| 'pills'` | — | `'text'` | How selected dates show in the field when `type="multiple"`: `'text'` joins them with commas; `'pills'` draws each as a removable pill. |
+| `maxDisplayedValues` | `number` | — | `Infinity` | With `valueDisplay="pills"`: pills shown before the rest collapse into "+N". @default Infinity |
+| `presets` | `readonly DatePickerPreset[]` | — | — | Quick-pick dates shown as buttons under the calendar. Picking one selects it (adds / removes it for `type="multiple"`, sets the whole range for `type="range"` when the preset is a `[start, end]` pair) and brings its month into view; the preset matching the value shows as pressed. |
+| `closeDropdownOnPresetSelect` | `boolean` | — | `false` | Close the picker when a preset is picked. @default false |
 | `closeOnSelect` | `boolean` | — | `true for `single`` | Close the picker after a selection completes. @default true for `single` |
 | `modalTitle` | `string` | — | — | Title of the picker sheet / name of the popover. Defaults by `type` ("Select date", …). |
 | `onOpen` | `() => void` | — | — | Called when the picker opens. |
@@ -1386,6 +1416,11 @@ DatePickerInput opens a calendar from a form field to select a date.
 | `endSection` | `React.ReactNode` | — | — |  |
 | `startSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
 | `endSectionProps` | `Omit<ViewProps, 'children'>` | — | — |  |
+| `dropdownType` | `PickerDropdownType` | — | `'modal'` | How the panel is presented: - `'modal'` — a centered dialog card; - `'sheet'` — a bottom sheet (full width, slides up); - `'popover'` — a dropdown anchored to the field on desktop web (the centered card on native and on phone / tablet browsers). Accepts a responsive object keyed by breakpoint, e.g. `{ base: 'sheet', md: 'popover' }`. |
+| `applyOnSubmit` | `boolean` | — | `false` | Treat the selection as a draft while the panel is a sheet or modal: the value only changes when the user presses the apply button, and dismissing the panel (cancel, close button, backdrop, Escape / back) discards the draft. Has no effect on a popover. |
+| `applyLabel` | `string` | — | `'Apply'` | Label of the button that applies the draft (`applyOnSubmit`). @default 'Apply' |
+| `cancelLabel` | `string` | — | `'Cancel'` | Label of the button that discards the draft (`applyOnSubmit`). @default 'Cancel' |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## TimePickerInput
 
@@ -1472,6 +1507,11 @@ TimePickerInput opens a time picker from a form field and displays the selected 
 | `minuteStep` | `number` | — | `5` |  |
 | `secondStep` | `number` | — | `5` |  |
 | `columnWidth` | `number` | — | `88` | Width of each scroll column (hours/minutes/seconds). |
+| `dropdownType` | `PickerDropdownType` | — | `'modal'` | How the panel is presented: - `'modal'` — a centered dialog card; - `'sheet'` — a bottom sheet (full width, slides up); - `'popover'` — a dropdown anchored to the field on desktop web (the centered card on native and on phone / tablet browsers). Accepts a responsive object keyed by breakpoint, e.g. `{ base: 'sheet', md: 'popover' }`. |
+| `applyOnSubmit` | `boolean` | — | `false` | Treat the selection as a draft while the panel is a sheet or modal: the value only changes when the user presses the apply button, and dismissing the panel (cancel, close button, backdrop, Escape / back) discards the draft. Has no effect on a popover. |
+| `applyLabel` | `string` | — | `'Apply'` | Label of the button that applies the draft (`applyOnSubmit`). @default 'Apply' |
+| `cancelLabel` | `string` | — | `'Cancel'` | Label of the button that discards the draft (`applyOnSubmit`). @default 'Cancel' |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## MaskedDateInput
 
@@ -1486,12 +1526,15 @@ Enter a date in locale-ordered day, month and year fields, paste a complete date
 | `onChange` | `(date: Date \| null) => void` | — | — |  |
 | `locale` | `string` | — | — |  |
 | `fieldOrder` | `readonly [DateSegment, DateSegment, DateSegment]` | — | — |  |
-| `separator` | `string` | — | — |  |
-| `withTime` | `boolean` | — | — |  |
-| `withCalendar` | `boolean` | — | — |  |
+| `separator` | `string` | — | `'/'` |  |
+| `withTime` | `boolean` | — | `false` |  |
+| `withCalendar` | `boolean` | — | `true` |  |
 | `minDate` | `Date` | — | — |  |
 | `maxDate` | `Date` | — | — |  |
 | `invalidMessage` | `string` | — | — |  |
+| `presets` | `readonly DatePreset[]` | — | — | Quick-pick dates shown as buttons under the calendar: each has a `label` and a `value` (a `Date`, a date string, or a function returning a `Date`). Picking one fills the segments (with `withTime`, its time of day too) and brings its month into view; the preset matching the value shows as pressed. |
+| `closeDropdownOnPresetSelect` | `boolean` | — | `false` | Close the calendar when a preset is picked. @default false |
+| `dropdownType` | `PickerDropdownProps['dropdownType']` | — | `'popover'` | How the calendar is presented: `'popover'` (default) anchors it to the calendar button on desktop web and shows the centered card on native and phone / tablet browsers; `'modal'` is always the centered card; `'sheet'` a bottom sheet. Accepts a per-breakpoint object such as `{ base: 'sheet', md: 'popover' }`. |
 | `label` | `React.ReactNode` | — | — | Label rendered above (or beside) the control. |
 | `description` | `React.ReactNode` | — | — | Short description rendered under the label. |
 | `error` | `React.ReactNode` | — | — | Error message. Marks the field invalid and is announced to assistive technology. |
@@ -1503,6 +1546,10 @@ Enter a date in locale-ordered day, month and year fields, paste a complete date
 | `accessibilityLabel` | `string` | — | — | Overrides the accessible name composed from `label`. |
 | `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
 | `testID` | `string` | — | — | Test identifier for the root element. |
+| `applyOnSubmit` | `boolean` | — | `false` | Treat the selection as a draft while the panel is a sheet or modal: the value only changes when the user presses the apply button, and dismissing the panel (cancel, close button, backdrop, Escape / back) discards the draft. Has no effect on a popover. |
+| `applyLabel` | `string` | — | `'Apply'` | Label of the button that applies the draft (`applyOnSubmit`). @default 'Apply' |
+| `cancelLabel` | `string` | — | `'Cancel'` | Label of the button that discards the draft (`applyOnSubmit`). @default 'Cancel' |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## WeekPickerInput
 
@@ -1515,7 +1562,8 @@ Select weeks individually, in multiples, or as a range. Each selected value is a
 | `weekPickerProps` | `Omit<WeekPickerProps, 'value' \| 'onChange' \| 'defaultValue' \| 'type'>` | — | — |  |
 | `locale` | `string` | — | — |  |
 | `formatValue` | `(date: Date) => string` | — | — |  |
-| `dropdownType` | `'modal' \| 'popover'` | — | — |  |
+| `valueDisplay` | `'text' \| 'pills'` | — | `'text'` | How selected periods show in the field when `type="multiple"`: `'text'` joins them with commas; `'pills'` draws each as a removable pill. |
+| `maxDisplayedValues` | `number` | — | `Infinity` | With `valueDisplay="pills"`: pills shown before the rest collapse into "+N". @default Infinity |
 | `modalTitle` | `string` | — | — |  |
 | `closeOnSelect` | `boolean` | — | — |  |
 | `onOpen` | `() => void` | — | — |  |
@@ -1584,6 +1632,11 @@ Select weeks individually, in multiples, or as a range. Each selected value is a
 | `value` | `CalendarValue` | — | — |  |
 | `defaultValue` | `CalendarValue` | — | — |  |
 | `onChange` | `(value: CalendarValue) => void` | — | — |  |
+| `dropdownType` | `PickerDropdownType` | — | — | How the panel is presented: - `'modal'` — a centered dialog card; - `'sheet'` — a bottom sheet (full width, slides up); - `'popover'` — a dropdown anchored to the field on desktop web (the centered card on native and on phone / tablet browsers). Accepts a responsive object keyed by breakpoint, e.g. `{ base: 'sheet', md: 'popover' }`. |
+| `applyOnSubmit` | `boolean` | — | `false` | Treat the selection as a draft while the panel is a sheet or modal: the value only changes when the user presses the apply button, and dismissing the panel (cancel, close button, backdrop, Escape / back) discards the draft. Has no effect on a popover. |
+| `applyLabel` | `string` | — | `'Apply'` | Label of the button that applies the draft (`applyOnSubmit`). @default 'Apply' |
+| `cancelLabel` | `string` | — | `'Cancel'` | Label of the button that discards the draft (`applyOnSubmit`). @default 'Cancel' |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## QuarterPickerInput
 
@@ -1596,7 +1649,8 @@ Select quarters individually, in multiples, or as a range. Each selected value i
 | `quarterPickerProps` | `Omit<QuarterPickerProps, 'value' \| 'onChange' \| 'defaultValue' \| 'type'>` | — | — |  |
 | `locale` | `string` | — | — |  |
 | `formatValue` | `(date: Date) => string` | — | — |  |
-| `dropdownType` | `'modal' \| 'popover'` | — | — |  |
+| `valueDisplay` | `'text' \| 'pills'` | — | `'text'` | How selected periods show in the field when `type="multiple"`: `'text'` joins them with commas; `'pills'` draws each as a removable pill. |
+| `maxDisplayedValues` | `number` | — | `Infinity` | With `valueDisplay="pills"`: pills shown before the rest collapse into "+N". @default Infinity |
 | `modalTitle` | `string` | — | — |  |
 | `closeOnSelect` | `boolean` | — | — |  |
 | `onOpen` | `() => void` | — | — |  |
@@ -1665,6 +1719,11 @@ Select quarters individually, in multiples, or as a range. Each selected value i
 | `value` | `CalendarValue` | — | — |  |
 | `defaultValue` | `CalendarValue` | — | — |  |
 | `onChange` | `(value: CalendarValue) => void` | — | — |  |
+| `dropdownType` | `PickerDropdownType` | — | — | How the panel is presented: - `'modal'` — a centered dialog card; - `'sheet'` — a bottom sheet (full width, slides up); - `'popover'` — a dropdown anchored to the field on desktop web (the centered card on native and on phone / tablet browsers). Accepts a responsive object keyed by breakpoint, e.g. `{ base: 'sheet', md: 'popover' }`. |
+| `applyOnSubmit` | `boolean` | — | `false` | Treat the selection as a draft while the panel is a sheet or modal: the value only changes when the user presses the apply button, and dismissing the panel (cancel, close button, backdrop, Escape / back) discards the draft. Has no effect on a popover. |
+| `applyLabel` | `string` | — | `'Apply'` | Label of the button that applies the draft (`applyOnSubmit`). @default 'Apply' |
+| `cancelLabel` | `string` | — | `'Cancel'` | Label of the button that discards the draft (`applyOnSubmit`). @default 'Cancel' |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Mentions
 
@@ -1685,6 +1744,8 @@ Type @ to select a person in a message. The value contains the displayed text an
 | `autoResize` | `boolean` | — | — | Grow and shrink with the content, between `minRows` and `maxRows`. |
 | `maxLength` | `number` | — | — | Character limit |
 | `showCharCounter` | `boolean` | — | — | Show a `count/maxLength` counter under the field (needs `maxLength`). |
+| `bottomSection` | `ReactNode` | — | `undefined` | Content inside the field frame, under the text: a character counter, a toolbar, attachments. Pressing its empty space focuses the text area. |
+| `bottomSectionPointerEvents` | `'none' \| 'auto'` | — | `'auto'` | `'auto'`: controls in `bottomSection` take presses and only its empty space focuses the text area. `'none'`: the section is display-only and a press anywhere on it focuses the text area. |
 | `h` | `number` | — | — | Fixed height of the text box in px (overrides `rows`, and the fill from `flex`). Sizes the box, not the root. |
 | `flex` | `number` | — | — | Flex factor: the field fills its parent's height (in a column) and the text box takes whatever the label and footer leave, instead of sizing to `rows`. |
 | `focused` | `boolean` | — | — | Force the focused look regardless of real focus (`false` keeps the ring off). |
@@ -1764,6 +1825,7 @@ Type @ to select a person in a message. The value contains the displayed text an
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Search
 
@@ -1817,3 +1879,4 @@ Search provides a text field with debouncing, loading feedback, and a clear cont
 | `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |

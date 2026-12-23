@@ -136,51 +136,65 @@ A one-button variant: `const { cycleMode } = useThemeMode()` cycles
 light → dark → auto. `useThemeMode().actualColorScheme` gives the resolved
 `'light' | 'dark'` (never `'auto'`) for conditional rendering.
 
-## 4. Light-only brand override (partial theme)
+## 4. Brand override that follows the scheme (partial theme)
 
-A partial override (no `colorScheme` key) deep-merges over `DEFAULT_THEME`.
-**This permanently disables dark mode** — any `theme` prop bypasses built-in
-switching, and a partial merges over the light theme. Use it only for light-only
-apps; otherwise use pattern 5. Define the object at module scope (the provider
-assumes it is referentially stable).
+A partial override (no `colorScheme` key) is merged over the built-in theme of
+whichever scheme is active, so light/dark switching keeps working. It is the
+right shape for tokens that are the same in both schemes. `colors` is a
+partial map: name only the palettes you replace. Define the object at module
+scope (the provider assumes it is referentially stable).
 
 ```tsx
-import { PlocksProvider, createTheme } from '@plocks/ui';
+import { DEFAULT_THEME, PlocksProvider, createTheme } from '@plocks/ui';
 
+const brandTheme = createTheme({
+  // Scheme-independent tokens. `radii` is typed as the complete scale, so spread it.
+  radii: { ...DEFAULT_THEME.radii, md: '10px', lg: '14px' },
+  fontFamily: 'Inter',
+});
+
+export default function App() {
+  return (
+    <PlocksProvider theme={brandTheme}>
+      {/* built-in light or dark theme, plus your overrides */}
+    </PlocksProvider>
+  );
+}
+```
+
+A color ramp is different, because ramps are ordered per scheme (lightest
+first in light, darkest first in dark). One hand-written ramp in a single
+override is correct in one scheme only. Either pin the scheme for a
+light-only app:
+
+```tsx
 // A ramp is 10 shades, lightest [0] -> darkest [9]; [5] is the vivid base.
 const VIOLET = [
   '#F5F3FF', '#EDE9FE', '#DDD6FE', '#C4B5FD', '#A78BFA',
   '#8B5CF6', '#7C3AED', '#6D28D9', '#5B21B6', '#4C1D95',
 ];
 
-const brandTheme = createTheme({
+const lightOnly = createTheme({
+  colorScheme: 'light',               // pins the scheme: no dark mode
   primaryColor: VIOLET[5],
   colors: { primary: VIOLET },        // arrays replace wholesale — supply all 10
-  text: { link: VIOLET[5] },          // nested objects merge key-by-key
-  semantic: { accent: VIOLET[5], focusRing: VIOLET[4] },
-  radii: { md: '10px', lg: '14px' },
+  states: { focusRing: VIOLET[4] },
 });
-
-export default function App() {
-  return (
-    <PlocksProvider theme={brandTheme}>
-      {/* always light + your overrides */}
-    </PlocksProvider>
-  );
-}
 ```
 
-## 5. Custom palette WITH dark mode (complete theme pair)
+or keep dark mode with a pair (pattern 5).
 
-To keep light/dark switching with brand colors, build two complete themes
-and pass them as a light/dark pair. `PlocksProvider` selects the active theme
-and `themeModeConfig` enables `useThemeMode()`.
+## 5. Custom palette WITH dark mode (a light/dark pair)
+
+Pass `{ light, dark }` overrides. Each side is merged over the built-in theme
+of its scheme, so neither has to be a complete theme: there is no need to
+spread `DEFAULT_THEME` or `DARK_THEME`. `themeModeConfig` enables
+`useThemeMode()`.
 
 ```tsx
 import {
   PlocksProvider,
-  DEFAULT_THEME, DARK_THEME,
-  type PlocksTheme, type ThemeModeConfig,
+  type PlocksThemePair, type ThemeModeConfig,
 } from '@plocks/ui';
 
 const VIOLET = [
@@ -190,34 +204,36 @@ const VIOLET = [
 // Dark ramps are inverted: darkest [0] -> lightest [9], base stays at [5].
 const VIOLET_DARK = [...VIOLET].reverse();
 
-const brandLight: PlocksTheme = {
-  ...DEFAULT_THEME,
-  primaryColor: VIOLET[5],
-  colors: { ...DEFAULT_THEME.colors, primary: VIOLET },
-  text: { ...DEFAULT_THEME.text, link: VIOLET[5] },
-  semantic: { ...DEFAULT_THEME.semantic, accent: VIOLET[5], focusRing: VIOLET[4] },
-};
-
-const brandDark: PlocksTheme = {
-  ...DEFAULT_THEME,   // first: backfills keys DARK_THEME omits (designTokens, ...)
-  ...DARK_THEME,      // exactly how the built-in dark theme is composed
-  colorScheme: 'dark',
-  primaryColor: VIOLET_DARK[5],
-  colors: { ...DARK_THEME.colors, primary: VIOLET_DARK },
-  text: { ...DARK_THEME.text, link: VIOLET_DARK[5] },
-  semantic: { ...DARK_THEME.semantic, accent: VIOLET_DARK[5] },
+const brand: PlocksThemePair = {
+  light: {
+    primaryColor: VIOLET[5],
+    colors: { primary: VIOLET },
+    states: { focusRing: VIOLET[4] },
+  },
+  dark: {
+    primaryColor: VIOLET_DARK[5],
+    colors: { primary: VIOLET_DARK },
+    states: { focusRing: VIOLET_DARK[4] },
+  },
 };
 
 const modeConfig: ThemeModeConfig = { initialMode: 'auto' }; // add persistence per pattern 2
 
 export default function App() {
   return (
-    <PlocksProvider theme={{ light: brandLight, dark: brandDark }} themeModeConfig={modeConfig}>
+    <PlocksProvider theme={brand} themeModeConfig={modeConfig}>
       {/* your app */}
     </PlocksProvider>
   );
 }
 ```
+
+To derive both ramps from one hex instead of writing them out, use
+`generateColorPair('#8B5CF6')`, which returns `{ light, dark }` ramps already
+ordered for each scheme. To change `text` roles as well, spread that scheme's
+built-in values (`text: { ...DEFAULT_THEME.text, link: VIOLET[5] }` on the
+light side, `...DARK_THEME.text` on the dark side), because `text` is typed as
+a complete object.
 
 ## 6. Reading theme tokens in a custom component
 
@@ -356,11 +372,11 @@ over the *parent's* current theme (`inherit` defaults to true), so it survives
 light/dark switching above it:
 
 ```tsx
-import { PlocksProvider, createTheme } from '@plocks/ui';
+import { PlocksProvider, createTheme, generateColors } from '@plocks/ui';
 
 const dangerZone = createTheme({
   primaryColor: '#EF4444',
-  semantic: { accent: '#EF4444' },
+  colors: { primary: generateColors('#EF4444') },   // a light-ordered ramp
 });
 
 function DangerSettings() {
@@ -372,8 +388,9 @@ function DangerSettings() {
 }
 ```
 
-Caveat: if the nested `theme` object has a `colorScheme` key it is treated as a
-complete theme and replaces the parent theme entirely (no merge).
+Caveat: if the nested `theme` object has a `colorScheme` key (or is a
+`{ light, dark }` pair) it is merged over the built-in theme of that scheme
+instead of the parent's theme, so the parent's customizations do not carry in.
 
 ## 10. Web: CSS variables and scheme selectors
 

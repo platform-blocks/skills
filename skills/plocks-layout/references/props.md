@@ -3,7 +3,7 @@
 # plocks-layout — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.4.0` — the same data behind
+`@plocks/ui@0.5.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -250,6 +250,7 @@ The Card component provides a flexible container for displaying content.  ## Sel
 | `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `radius` | `RadiusValue` | — | — | Border radius value - supports size tokens, numbers, and special values |
 | `shadow` | `ShadowValue` | — | — | Shadow value - supports size tokens and 'none' |

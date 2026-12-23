@@ -1,0 +1,16 @@
+{
+  "name": "platform-blocks",
+  "description": "Agent skills for building React Native and Expo apps with plocks.",
+  "owner": {
+    "name": "platform-blocks",
+    "url": "https://github.com/platform-blocks"
+  },
+  "plugins": [
+    {
+      "name": "plocks",
+      "source": "./",
+      "description": "Skills for the plocks UI library: setup, theming, layout, forms, dates, charts, overlays, data display, navigation, testing and custom components.",
+      "category": "development"
+    }
+  ]
+}

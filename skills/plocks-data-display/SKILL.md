@@ -1,6 +1,6 @@
 ---
 name: plocks-data-display
-description: Display data with the @plocks/ui React Native library. Use when rendering tabular data with DataTable (sorting, filtering, pagination, selection, bulk actions, server-side/manual pagination) or the low-level Table compound (Table.Thead/Tbody/Tr/Th/Td), building label/value detail lists with DataList, hierarchical Tree views with expansion/checkboxes/lazy loading, event feeds with Timeline, expandable sections with Accordion/Collapse/Spoiler, list rows with ListGroup, or status and identity chrome with Badge, Chip, Avatar/AvatarGroup, Indicator, Rating, Gauge, QRCode and Markdown.
+description: Display data with the @plocks/ui React Native library. Use when rendering tabular data with DataTable (sorting, filtering, pagination, selection, bulk actions, server-side/manual pagination, the useDataTable store with external toolbar controls and CSV export) or the low-level Table compound (Table.Thead/Tbody/Tr/Th/Td), building label/value detail lists with DataList, hierarchical Tree views with expansion/checkboxes/lazy loading, event feeds with Timeline, expandable sections with Accordion/Collapse/Spoiler, list rows with ListGroup, or status and identity chrome with Badge, Chip, Avatar/AvatarGroup, Indicator, Rating, Gauge, QRCode and Markdown.
 ---
 
 # plocks Data Display
@@ -46,7 +46,7 @@ Four reference files sit alongside this one:
 | Person or entity | `Avatar`, `AvatarGroup` |
 | Dot or count on a corner | `Indicator` |
 | Stars | `Rating` |
-| Single metric dial | `Gauge` (exported, but has no docs page — see pitfall 12) |
+| Single metric dial | `Gauge` (see pitfall 11) |
 | Rendered Markdown | `Markdown` |
 
 ## Two API shapes — know which one you are using
@@ -107,6 +107,46 @@ controlled mode and refetch in the callbacks.
 Also available: `loading`, `error`, `emptyMessage`, `bulkActions`,
 `showColumnFilters`, `editMode`/`onCellEdit`, `paginationProps` (forwarded to
 the footer `Pagination`), and `id` for persisting user column preferences.
+
+### The table store: `useDataTable` (0.5.0)
+
+`useDataTable` creates a store that holds the table's sorting, filters,
+search, pagination, selection, expansion, column layout and grouping. Pass it
+as `store` and the table reads and writes that state there instead of in its
+own. Use it when controls live outside the table, or when other code needs to
+read or change the table's state.
+
+```tsx
+import { DataTable, Flex, useDataTable } from '@plocks/ui';
+
+const table = useDataTable<Person>({ initialState: { pagination: { page: 1, pageSize: 5 } } });
+
+<Flex direction="row" gap={8} align="center" wrap="wrap">
+  <DataTable.GlobalFilter store={table} />
+  <DataTable.ColumnVisibilityToggle store={table} />
+  <DataTable.ExportButton store={table} fileName="people.csv" />
+</Flex>
+<DataTable.SelectionBar store={table} />
+<DataTable
+  store={table}
+  data={people}
+  columns={columns}
+  getRowId={(row) => row.id}
+  selectable
+  withToolbar={false}
+/>
+```
+
+- `withToolbar={false}` hides the built-in toolbar when you render the
+  controls yourself.
+- The store has getters and setters for each piece of state
+  (`setGlobalFilter`, `setColumnFilter`, `toggleSorting`, `setPage`,
+  `getSelectedRows`, `toggleRow`, `reset`), plus `getFacetedUniqueValues` and
+  `exportCsv`.
+- Seed state with the store's `initialState`. `initialHiddenColumns`,
+  `initialExpandedRows` and `id` persistence do not apply to store-held state.
+- On native there is no built-in download: pass `onExport(csv, rows)` to
+  `useDataTable` to receive the CSV.
 
 ## Table (low level)
 
@@ -205,6 +245,19 @@ adds a show-more toggle (`showLabel` / `hideLabel`).
 auto-sizes the dot and picks a contrast-aware text color; `children` is for
 custom content instead.
 
+`Badge`, `Chip` and `Rating` take the `styles` prop (0.5.0) to style named
+parts: `Badge` has `root`, `label`, `startSection`, `endSection`; `Chip` adds
+`dot`; `Rating` has `root`, `body`, `label`, `description`, `error`,
+`helperText`, `control` (the row of stars) and `item` (one star).
+
+```tsx
+<Rating
+  defaultValue={3}
+  label="Landing"
+  styles={{ label: { textTransform: 'uppercase' }, item: { paddingHorizontal: 4 } }}
+/>
+```
+
 ## Accessibility
 
 - `DataTable` rows that act as links/buttons need `onRowClick` plus a
@@ -243,19 +296,17 @@ custom content instead.
 10. **`Collapse` takes `isCollapsed`, not `opened`** — the boolean is inverted
     relative to every other open/close prop in the library, and it is required.
     `<Collapse isCollapsed={!opened}>`.
-11. **`Gauge` has no documentation page.** It is a real root export, but it
-    carries no `meta/component.md`, so there is no
-    `/llms/components/Gauge.md` to fall back to and no generated prop table in
-    `props.md`. Read `packages/ui/src/components/Gauge/types.ts` in the
-    monorepo, or use `Ring` — which is documented and covers most single-metric
-    dials.
+11. **`Gauge` is not in this skill's `props.md`.** It is a root export with
+    its own docs page, so fetch `https://plocks.dev/llms/components/Gauge.md`
+    for its props (`value`, `min`, `max`, `ranges`, `ticks`, `labels`,
+    `needle`, …). `Ring` covers the simpler single-value dial.
 12. **`Table` is layout only** — no sorting, filtering, or pagination. Reach for
     `DataTable` before hand-rolling those on top of `Table`.
 
 ## Anything this skill does not cover
 
 This skill covers tables, lists, trees, feeds, and the status chrome around
-them. plocks is much larger — 100+ core UI components, 29 chart types, and 52 documented hooks.
+them. plocks is much larger — 100+ core UI components, 30 chart types, and 85 documented hooks.
 Do not guess an API for something outside this scope; fetch the generated docs
 instead:
 
@@ -265,7 +316,7 @@ instead:
 | One component or chart | `https://plocks.dev/llms/components/<Name>.md` |
 | One hook | `https://plocks.dev/llms/hooks/<useName>.md` |
 | Guides | `https://plocks.dev/llms/guides/{getting-started,accessibility,localization}.md` |
-| Everything in one file (~1.3 MB) | `https://plocks.dev/llms-full.txt` |
+| Everything in one file (over 2 MB) | `https://plocks.dev/llms-full.txt` |
 
 `<Name>` is the exact PascalCase export name — `.../llms/components/DataTable.md`,
 `.../llms/components/AreaChart.md`. Each page carries the component's full prop

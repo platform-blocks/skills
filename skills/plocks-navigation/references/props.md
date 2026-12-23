@@ -3,7 +3,7 @@
 # plocks-navigation — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.4.0`, `@plocks/spotlight@0.4.0` — the same data behind
+`@plocks/ui@0.5.0`, `@plocks/spotlight@0.5.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
@@ -24,7 +24,7 @@ Tabs organize content into multiple sections that users can navigate between. Th
 | `onChange` | `(tabKey: string) => void` | — | — | Called with the tab key whenever the active tab changes. Fires for both controlled and uncontrolled usage. |
 | `activationMode` | `'automatic' \| 'manual'` | — | `'automatic'` | Keyboard activation. `'automatic'` selects a tab as soon as arrow keys move focus to it; `'manual'` only moves focus, and Enter/Space selects. |
 | `onDisabledTabPress` | `(tabKey: string, item: TabItem) => void` | — | — | Invoked when a disabled tab is pressed, allowing custom messaging or recovery flows. |
-| `variant` | `'line' \| 'chip' \| 'card' \| 'folder'` | — | `'line'` | Visual style of the tabs. |
+| `variant` | `'line' \| 'chip' \| 'card' \| 'folder' \| 'inset' \| 'contained'` | — | `'line'` | Visual style of the tabs. - `line` — an underline indicator on the list's content-facing edge. - `chip` — a filled accent pill behind the active tab. - `card` / `folder` — bordered tabs that open onto the panel. - `inset` — a segmented control: tabs sit in a tinted rounded track and the active tab is a raised surface pill. - `contained` — tabs and panel share one bordered container, and the active tab merges with the panel. |
 | `size` | `SizeValue` | — | `'sm'` | Size token controlling text and padding. |
 | `color` | `ColorProp` | — | `'primary'` | Theme color token or custom color used for indicators and active states. |
 | `orientation` | `'horizontal' \| 'vertical'` | — | `'horizontal'` | Orientation of the tab list. |
@@ -38,7 +38,7 @@ Tabs organize content into multiple sections that users can navigate between. Th
 | `textStyle` | `StyleProp<TextStyle>` | — | — | Additional text style applied to tab labels. |
 | `labelProps` | `Omit<TextProps, 'children'>` | — | — | Override props applied to each tab's label `<Text>` (style, fw, ff, size, c). Applies to all tabs in the strip; per-tab styling can still be done via `TabItem.label` (custom node). |
 | `disabledKeys` | `string[]` | — | — | Array of tab keys that should be rendered disabled. |
-| `radius` | `RadiusValue` | — | — | Corner radius of every tab (chip, card and folder variants): a radius token, px number, `'none'` or `'full'`. |
+| `radius` | `RadiusValue` | — | — | Corner radius of every tab (chip, card and folder variants), of the `inset` track, or of the `contained` frame: a radius token, px number, `'none'` or `'full'`. |
 | `tabCornerRadius` | `number` | — | — | Corner radius applied to the tab elements (variant dependent). |
 | `contentCornerRadius` | `number` | — | — | Corner radius applied to the content panel. Falls back to theme defaults when omitted. |
 | `indicatorThickness` | `number` | — | — | Thickness (px) of the line indicator. Applies to `line` variant primarily. |
@@ -87,7 +87,9 @@ Breadcrumbs displays the path to the current page as navigation links.
 | --- | --- | --- | --- | --- |
 | `items` | `BreadcrumbItem[]` | yes | — | Array of breadcrumb items |
 | `separator` | `ReactNode` | — | `'/'` | Custom separator between breadcrumbs (string, icon, or any React component). Hidden from assistive technology. |
-| `maxItems` | `number` | — | — | Maximum number of items to show (will collapse middle items) |
+| `maxItems` | `number` | — | — | Maximum number of items to show. On its own it collapses the middle of the trail to `first … last`; with `collapse` it caps how many links stay visible, and the rest go into the overflow menu. |
+| `collapse` | `boolean \| BreadcrumbsCollapseOptions` | — | `false` | Collapse links that do not fit on one line into an overflow menu behind a "…" trigger. The earliest links collapse first and the current (last) page always stays visible; `{ minVisible }` keeps that many trailing links out of the menu. The trail needs a bounded width to measure against (it fills its parent). |
+| `overflowLabel` | `string` | — | `'Show hidden breadcrumbs'` | Accessible name of the "…" overflow trigger shown by `collapse`. |
 | `size` | `SizeValue` | — | `'md'` | Size of the breadcrumbs: a font-size token or a px font size. @default 'md' |
 | `showIcons` | `boolean` | — | `true` | Whether to show icons |
 | `textStyle` | `StyleProp<TextStyle>` | — | — | Custom text styles |
@@ -240,7 +242,7 @@ TableOfContents builds a navigable outline from page headings.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `variant` | `'filled' \| 'outline' \| 'ghost' \| 'none'` | — | `'none'` | Visual style variant for the table of contents |
+| `variant` | `'filled' \| 'outline' \| 'ghost' \| 'none' \| 'rail'` | — | `'none'` | Visual style variant for the table of contents. `'rail'` draws one continuous thin line down the leading edge, with a thicker bar in `color` on the active heading over a neutral background. |
 | `color` | `ColorProp` | — | — | Background color for the filled variant (and the active-item marker): a palette name, a shade (`'primary.6'`) or any CSS color. Falls back to the theme primary color. |
 | `size` | `SizeValue` | — | `'sm'` | Text size for table of contents items |
 | `radius` | `RadiusValue` | — | `'md'` | Border radius of the container: a radius token, px number, `'none'` or `'full'`. |

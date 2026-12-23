@@ -10,13 +10,16 @@ The source package manifest is authoritative for ranges and optional peers. The 
 | `react-native-reanimated` | Animation engine |
 | `react-native-safe-area-context` | Inset-aware overlays and layout |
 | `react-native-svg` | Icons and visual components |
-| `@tabler/icons-react-native` | Built-in icon registry |
+
+The built-in `Icon` glyphs ship inside `@plocks/ui`. `@tabler/icons-react-native` is not a peer; install it only to use additional Tabler icons of your own.
 
 Reanimated 4 also needs `react-native-worklets` and the Worklets Babel plugin, last in the plugin list.
 
+`@plocks/ui` is ESM-only: use `import` through a React Native or Expo bundler. `require('@plocks/ui')` is not supported.
+
 ## Optional peers
 
-The current manifest marks these optional: `@react-native-async-storage/async-storage`, `@react-native-masked-view/masked-view`, `@shopify/flash-list`, `expo-clipboard`, `expo-document-picker`, `expo-haptics`, `expo-linear-gradient`, `expo-navigation-bar`, `expo-status-bar`, `react-native-gesture-handler`, and `react-native-worklets`. Install only those needed by the components and platforms in the app. For example, FlashList supplies virtualization, masked-view supplies native gradient text, and Expo document picker supplies native file selection.
+The current manifest marks these optional: `@react-native-async-storage/async-storage`, `@react-native-community/netinfo`, `@react-native-masked-view/masked-view`, `@shopify/flash-list`, `expo-clipboard`, `expo-document-picker`, `expo-file-system`, `expo-haptics`, `expo-image-manipulator`, `expo-linear-gradient`, `expo-navigation-bar`, `expo-sensors`, `expo-sharing`, `expo-status-bar`, `expo-video`, `react-native-gesture-handler`, and `react-native-worklets`. Install only those needed by the components and platforms in the app. For example, FlashList supplies virtualization, masked-view supplies native gradient text, and Expo document picker supplies native file selection. Five were added in 0.5.0: `expo-file-system` and `expo-sharing` for `DownloadTrigger`, `expo-image-manipulator` for `ImageCropper`, `expo-sensors` for `Tilt`, and `@react-native-community/netinfo` for `useNetwork`. Without them the web paths still work, and the native paths report what to install or fall back.
 
 ## Provider
 
@@ -28,7 +31,7 @@ import { PlocksProvider } from '@plocks/ui';
 </PlocksProvider>
 ```
 
-The root provider supplies the theme, overlays, i18n, safe area, haptics, direction, and reduced-motion context. `withSafeAreaProvider` defaults to `true`. A nested `PlocksProvider` scopes a theme to its subtree without remounting app-level services. It also mounts a `ToastProvider`, configured by `toast` (`toast={false}` leaves it out). `DialogProvider` is opt-in and belongs inside the root provider.
+The root provider supplies the theme, overlays, i18n, safe area, haptics, direction, and reduced-motion context. `withSafeAreaProvider` defaults to `true`. A nested `PlocksProvider` scopes a theme to its subtree without remounting app-level services. It also mounts a `ToastProvider`, configured by `toast` (`toast={false}` leaves it out). `DialogProvider` is opt-in and belongs inside the root provider, with one `<DialogRenderer />` inside it.
 
 `ThemeModeConfig` accepts an initial mode (`'auto' | 'light' | 'dark'`) and optional synchronous persistence `{ get, set }`. On web, the default storage key is `plocks-theme-mode`; the resolved scheme is stamped as `data-plocks-color-scheme` on `<html>`, and manual choices use `plocks-light` or `plocks-dark` classes. Keep the pre-hydration script consistent with these names.
 
