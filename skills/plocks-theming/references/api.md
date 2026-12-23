@@ -36,6 +36,7 @@ interface PlocksTheme {
     pink?: string[]; purple?: string[]; violet?: string[]; cyan?: string[];
     lime?: string[]; sky?: string[]; amber?: string[]; indigo?: string[];
     teal?: string[];
+    monochrome?: string[];   // behind color="monochrome"
   };
 
   /** Semantic text colors. */
@@ -50,11 +51,19 @@ interface PlocksTheme {
 
   /** Semantic background & surface colors. */
   backgrounds: {
-    base: string;       // page background
-    subtle: string;     // stripes, alternate rows
-    surface: string;    // cards, containers
-    elevated: string;   // modals, popovers
-    border: string;     // hairline separators
+    base: string;         // page background
+    subtle: string;       // stripes, alternate rows
+    surface: string;      // cards, containers
+    elevated: string;     // modals, popovers
+    border: string;       // hairline separators
+    borderStrong: string; // input frames, dividers between controls
+    hover: string;        // row / item hover fill
+    pressed: string;      // row / item pressed fill
+    selected: string;     // selected row / item fill
+    disabled: string;     // disabled control fill
+    track?: string;       // unfilled part of Slider, Switch, Progress; falls back to borderStrong
+    mark: string;         // highlighted <mark> text background
+    scrim: string;        // modal backdrop (translucent)
   };
 
   /** Elevation ladder consumed by Surface (and Card/Menu/Popover/Dialog through it).
@@ -67,9 +76,18 @@ interface PlocksTheme {
     textSelection?: string;
     highlightText?: string;        // matched text in autocomplete/search
     highlightBackground?: string;
+    disabledOpacity?: number;      // 0–1; disabled controls keep their colors and fade
   };
 
+  /** Typography for titles and group labels, read through `Text`'s `textRole`. */
+  textRoles?: TextRoles;
+
   fontFamily: string;
+  fontFamilyMono: string;
+
+  /** Control metrics and overlay layers: read with getControlSize / getZIndex. */
+  controlSizes: ControlSizes;
+  zIndices: ZIndices;
 
   /** All three scales are CSS px STRINGS ('14px'), keys xs..3xl. */
   fontSizes: { xs; sm; md; lg; xl; '2xl'; '3xl': string };
@@ -87,25 +105,31 @@ interface PlocksTheme {
     duration: { instant; fast; normal; slow: string };             // '150ms' etc.
   };
 
-  /** Semantic aliases. */
-  semantic: {
-    accent: string;
-    borderDefault: string;
-    borderSubtle: string;
-    surfaceElevated: string;
-    surfaceCard: string;
-    focusRing: string;
-  };
-
-  /** Per-component override point: { [componentName]: { defaults?, variants?, sizes? } } */
+  /** Per-component default props and part styles: { [componentName]: { defaultProps?, styles? } } */
   components: Record<string, ComponentTokenOverride>;
 
-  /** Escape hatch. DEFAULT_THEME/DARK_THEME put zIndices and elevations here. */
-  other: Record<string, any>;
+  /** The app's own values. Augment `PlocksThemeOther` to type your keys. */
+  other: PlocksThemeOther;
 }
 
-type PlocksThemeOverride = Partial<PlocksTheme>;
+// Every top-level key is optional. `colors`, `backgrounds`, `controlSizes` and
+// `zIndices` are partial inside as well; the other nested objects (`text`,
+// `spacing`, `radii`, `fontSizes`, `shadows`, …) keep their complete type.
+type PlocksThemeOverride = Partial<Omit<PlocksTheme, 'colors' | 'backgrounds' | 'controlSizes' | 'zIndices' | 'fontFamilyMono'>> & {
+  colors?: Partial<PlocksTheme['colors']>;   // palettes to replace; the rest keep the base ramp
+  backgrounds?: Partial<ThemeBackgrounds>;
+  controlSizes?: Partial<Record<SizeToken, Partial<ControlSizeMetrics>>>;
+  zIndices?: Partial<ZIndices>;
+  fontFamilyMono?: string;
+};
+
+// Accepted by PlocksProvider's `theme`: each side merges over the built-in
+// theme of its scheme; a missing side uses the built-in theme.
+interface PlocksThemePair { light?: PlocksThemeOverride; dark?: PlocksThemeOverride }
 ```
+
+Since 0.5.0 `createTheme({ colors: { primary: generateColors('#375EAC') } })`
+type-checks without spreading `DEFAULT_THEME.colors`.
 
 Surface types (also root-exported: `SurfaceProps`, `SurfaceLevel`):
 
@@ -119,8 +143,8 @@ type SurfaceScale = Record<SurfaceLevel, SurfaceToken>;
 Built-in values: `DEFAULT_THEME` (light — white cards on `#F7F8FA` page, elevation by
 shadow) and `DARK_THEME` (dark — elevation by lighter fills `#0E0E11 -> #2F2F34` plus
 hairline borders). Both are root exports. The provider's dark theme is composed
-internally as `BUILT_IN_DARK_THEME = { ...DEFAULT_THEME, ...DARK_THEME, colorScheme: 'dark' }`
-(*internal* constant; `DEFAULT_THEME` backfills keys `DARK_THEME` omits, e.g.
+as `BUILT_IN_DARK_THEME = { ...DEFAULT_THEME, ...DARK_THEME, colorScheme: 'dark' }`
+(a root export; `DEFAULT_THEME` backfills keys `DARK_THEME` omits, e.g.
 `designTokens`).
 
 ## PlocksProvider
@@ -155,9 +179,10 @@ Nest `PlocksProvider` to scope a subtree theme. It accepts
 `{ theme?, inherit = true, children }`:
 
 - no `theme` → parent theme (or `DEFAULT_THEME`) passed through unchanged;
-- `theme` has truthy `colorScheme` → used directly as a complete theme (no merge);
-- otherwise → `mergeTheme(base, theme)` deep-merge, where base = parent theme when
-  `inherit` (default), else `DEFAULT_THEME`.
+- `theme` is a `{ light, dark }` pair, or has a `colorScheme` → merged over the
+  **built-in** theme of that scheme, not over the parent's theme;
+- otherwise → deep-merged over the parent theme when `inherit` (default), else
+  over the built-in theme of the current scheme.
 
 ## Theme creation helpers
 
@@ -169,6 +194,39 @@ mergeTheme(defaultTheme, override?): PlocksTheme
 // Deep merge (objects merged recursively, arrays REPLACED wholesale — a partial
 // color ramp does not splice into the default ramp). *Internal*, not a root
 // export: the provider applies it for you; in app code use object spreads.
+```
+
+## Component overrides (`theme.components`)
+
+```ts
+interface ComponentTokenOverride {
+  defaultProps?: Record<string, unknown>;
+  styles?: Record<string, unknown> | ((theme, props) => Record<string, unknown>);
+}
+```
+
+Keyed by component name. `defaultProps` sit between the component's built-in
+defaults and the props passed at the call site. `styles` is merged under the
+instance's own `styles` prop. Build an entry with
+`Component.extend({ defaultProps, styles })` to have `defaultProps`
+type-checked. Root exports for custom components: `useProps`, `useSlotStyles`,
+and the types `StylesProp`, `StylesApiProps`, `SlotStyles`.
+
+## Palette generation (root exports)
+
+```ts
+generateColors(base: string, options?: {
+  baseShade?: number;          // index the input keeps, default 5
+  hueShift?: number;           // degrees of hue drift across the ramp, default 0
+  scheme?: 'light' | 'dark';   // default 'light'; dark ramps run darkest -> lightest
+}): string[]                   // 10 hex shades; throws for a non-hex input
+
+generateColorPair(base, options?): { light: string[]; dark: string[] }
+tintColors(palette, color, amount = 0.15): string[]
+mixColors(a, b, amount): string          // OKLab mix; 0 returns a, 1 returns b
+monochromePalette(scheme: 'light' | 'dark'): string[]
+hexToOklch(hex): { l, c, h } | null
+oklchToHex({ l, c, h }): string
 ```
 
 ## Color-scheme mode (ThemeModeProvider / useThemeMode)
@@ -349,7 +407,9 @@ From `'@plocks/ui'`: `PlocksProvider`, `BUILT_IN_DARK_THEME`, `useTheme`,
 `CORE_COLORS`, `withAlpha`, `readableTextOn`, `contrastRatio`, `composite`,
 `pickReadable`, `Surface`, `useSurfaceLevel`, `resolveSurface`,
 `surfaceInteractionTint`, `resolveSpacing`, `resolveRadius`,
-`resolveFontSize`; types
+`resolveFontSize`, `generateColors`, `generateColorPair`, `tintColors`,
+`mixColors`, `monochromePalette`, `hexToOklch`, `oklchToHex`, `useProps`,
+`useSlotStyles`; types
 `PlocksTheme`, `PlocksThemeOverride`, `PlocksProviderProps`,
 `PlocksThemePair`, `ThemeVisuals`, `ThemeLayout`, `ThemeModeConfig`,
 `ColorSchemeMode`, `ColorScheme`, `VariantRole`, `VariantRoles`,

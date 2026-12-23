@@ -3,14 +3,14 @@
 # plocks-feedback-overlays — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.4.0`, `@plocks/emoji-picker@0.4.0` — the same data behind
+`@plocks/ui@0.5.0`, `@plocks/emoji-picker@0.5.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
 these tables cannot: how the pieces compose, which defaults matter, and the
 gotchas. Read `api.md` first; come here for the complete surface of one prop.
 
-Components in this skill: `Toast`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `ContextMenu`, `Alert`, `Overlay`, `LoadingOverlay`, `Loader`, `Progress`, `Ring`, `Skeleton`, `EmojiPickerPopover`.
+Components in this skill: `Toast`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `ContextMenu`, `Alert`, `Overlay`, `LoadingOverlay`, `Loader`, `Progress`, `Ring`, `Skeleton`, `EmojiPickerPopover`, `Drawer`, `Tour`.
 
 ## Toast
 
@@ -25,7 +25,7 @@ Toast displays a temporary notification about an action or event.  `PlocksProvid
 | `title` | `string` | — | — | Toast title |
 | `children` | `React.ReactNode` | — | — | Toast content |
 | `icon` | `React.ReactNode` | — | — | Icon to display |
-| `withCloseButton` | `boolean` | — | `true` | Whether to show close button |
+| `withCloseButton` | `boolean` | — | `true (`false` for `presentation="snackbar"`)` | Whether to show close button. @default true (`false` for `presentation="snackbar"`) |
 | `loading` | `boolean` | — | `false` | Whether to show loading indicator |
 | `closeButtonLabel` | `string` | — | `'Close notification'` | Close button accessibility label |
 | `onClose` | `() => void` | — | — | Callback when close button is pressed |
@@ -36,10 +36,13 @@ Toast displays a temporary notification about an action or event.  `PlocksProvid
 | `autoHide` | `number` | — | `4000` | Auto hide duration in ms (0 to disable) |
 | `paused` | `boolean` | — | `false` | Suspends the auto-hide countdown without resetting it; clearing it resumes with the time that was left. `ToastProvider` sets this for every toast in a stack while the pointer or keyboard focus is inside that stack. |
 | `withAutoCloseProgress` | `boolean` | — | `false` | Draws a thin line along the bottom edge that shrinks over the `autoHide` duration and pauses whenever the countdown pauses. Nothing renders for a persistent toast or `autoHide: 0`. `ToastProvider` can turn it on for every toast it shows. |
+| `autoCloseProgressPosition` | `ToastAutoCloseProgressPosition` | — | `'bottom'` | Edge of the toast the auto-close progress line runs along. |
+| `presentation` | `ToastPresentation` | — | `'toast'` | `snackbar` renders the compact form: title and message share one truncated line, the minimum height shrinks, the `light` variant drops its accent stripe, the close button is off unless `withCloseButton` is set, and only one action is shown (`action`, else the first of `actions`) — pressing it also dismisses the snackbar. |
 | `position` | `ToastDirection` | — | `'top'` | Edge the toast enters from (animation direction) |
 | `style` | `StyleProp<ViewStyle>` | — | — | Container style |
 | `testID` | `string` | — | — | Test ID for testing |
 | `actions` | `ToastAction[]` | — | — | Action buttons |
+| `action` | `ToastAction` | — | — | A single action button — the snackbar spelling of `actions`. On a regular toast it is shown after any `actions`. |
 | `dismissOnTap` | `boolean` | — | `false` | Whether toast can be dismissed by tapping |
 | `persistent` | `boolean` | — | `false` | Persist toast until manually dismissed |
 | `keepMounted` | `boolean` | — | `true` | Keep toast mounted in the tree when hidden |
@@ -105,6 +108,22 @@ The Dialog component presents content above the app, supporting focus trapping, 
 | `closeButtonLabel` | `string` | — | `'Close dialog'` | Accessible label of the close button. @default 'Close dialog' |
 | `autoFocus` | `DialogAutoFocus` | — | `false` | Where focus lands when the dialog opens. See {@link DialogAutoFocus}. |
 | `trapFocus` | `boolean` | — | `true` | Keep Tab focus cycling inside the dialog while it is open (web). Focus always returns to the previously focused element when it closes. |
+| `footer` | `ReactNode` | — | — | Content pinned to the bottom edge of the dialog, usually its actions. Laid out as a row aligned to the end. A direct child `<Dialog.Footer>` does the same. The footer clears the bottom safe-area inset and the on-screen keyboard, and the body above it scrolls. |
+| `stickyHeader` | `boolean` | — | `true` | Keep the title bar pinned while the body scrolls. `false` lets it scroll away with the content. |
+| `stickyFooter` | `boolean` | — | `true` | Keep the footer pinned while the body scrolls. `false` puts it at the end of the scrolling content. |
+| `scrollable` | `boolean` | — | `false` | Put the body of a modal or fullscreen dialog in the dialog's scroll view from the start. By default those variants only get one once there is a footer to pin (or a non-sticky header), and moving the body into it remounts the body; set this when a footer may appear while the dialog is open, so the body keeps its state, scroll position and focus. A bottom sheet always scrolls. Leave it off around content that scrolls itself (a `FlatList`). |
+| `onBeforeClose` | `DialogCloseGuard` | — | — | Close guard: called before every user-initiated close (close button, Escape, backdrop press, bottom-sheet swipe, Android back) with what asked. Return or resolve `false` to keep the dialog open. While a returned promise is pending, further close attempts are ignored. Descendants can add their own guards with `useDialogCloseGuard`; all must allow. `shouldClose` (a programmatic close) skips the guard unless `shouldCloseGuarded` is set. |
+| `shouldCloseGuarded` | `boolean` | — | `false` | Run a `shouldClose` request through the close guard too. @default false |
+| `onCloseDenied` | `() => void` | — | — | Called when a guarded `shouldClose` request was refused, so the owner can reset `shouldClose`. |
+| `fullScreenBelow` | `BreakpointKey \| number` | — | — | Render as the `fullscreen` variant while the viewport is narrower than this theme breakpoint (`'sm'`) or width in px. |
+| `snapPoints` | `ReadonlyArray<DialogSnapPoint>` | — | — | Bottom sheet: the heights the sheet can rest at — fractions (0–1) of the available height, px (numbers above 1, `'320px'`), `'50%'`, or `'content'`. Dragging settles on the nearest one, taking the release velocity into account; dragging well below the lowest one dismisses the sheet (when `closable`, and through the close guard). The body scrolls only at the tallest snap point; below it a vertical drag moves the sheet. |
+| `activeSnapPoint` | `number` | — | — | Index into `snapPoints` of the snap point the sheet rests at (controlled). |
+| `defaultActiveSnapPoint` | `number` | — | `0` | Index into `snapPoints` the sheet opens at (uncontrolled). @default 0 |
+| `onActiveSnapPointChange` | `(index: number) => void` | — | — | Called with the index into `snapPoints` when the sheet settles on another snap point. |
+| `withHandle` | `boolean` | — | — | Bottom sheet: show the drag handle. Defaults to shown whenever the sheet can be dragged (swipe-to-dismiss or snap points). With snap points the handle is focusable on web — Arrow Up / Down (Home / End) move between snap points — and is exposed to screen readers as an adjustable control. |
+| `handlePosition` | `'inside' \| 'outside'` | — | `'inside'` | Where the handle sits: `inside` the sheet's top edge, or `outside`, floating just above it on the scrim. |
+| `handleLabel` | `string` | — | `'Resize sheet'` | Accessible name of the drag handle when it switches snap points. @default 'Resize sheet' |
+| `withStackTransform` | `boolean` | — | — | When other dialogs are open on top of this one, keep it visible behind them, scaled down and nudged up a step per dialog above (modal and bottom sheet variants). Defaults to the `DialogProvider`'s `withStackTransform`, else `false`. |
 | `testID` | `string` | — | — | Test identifier for the root element. |
 | `m` | `number` | — | — | Margin applied to all sides |
 | `mt` | `number` | — | — | Margin applied to the top side |
@@ -145,7 +164,7 @@ Popover sits on the same overlay primitives as Menu and Tooltip, making it suita
 | `onDismiss` | `() => void` | — | — | Called when popover is dismissed via outside click or escape |
 | `trigger` | `'click' \| 'hover'` | — | `'click'` | How the popover is triggered: 'click' (default) or 'hover' (mostly useful for devices with a mouse) |
 | `disabled` | `boolean` | — | `false` | Disable popover entirely |
-| `closeOnClickOutside` | `boolean` | — | `true` | Close when clicking outside |
+| `closeOnClickOutside` | `boolean` | — | `true` | Close when pressing outside the dropdown and its target. On web the press is detected in the capture phase, so it still closes when the pressed element calls `stopPropagation()`. |
 | `closeOnEscape` | `boolean` | — | `true` | Close when pressing Escape (web) or the Android back button. Only the topmost open overlay closes, so Escape in a nested popover closes just that one. |
 | `trapFocus` | `boolean` | — | `false` | Trap focus within the dropdown (web): focus moves to its first focusable element on open and Tab / Shift+Tab cycle inside it until it closes. Without it, a click-opened dropdown still receives focus (on the dropdown itself) so keyboard users can Tab into it. |
 | `keepMounted` | `boolean` | — | `false` | Keep dropdown mounted when hidden |
@@ -367,6 +386,7 @@ Alert displays prominent messages with severity styles and optional actions.
 | `closeButtonLabel` | `string` | — | `'Close'` | Accessible name of the close button. @default 'Close' |
 | `onClose` | `() => void` | — | — |  |
 | `radius` | `RadiusValue` | — | `'md'` | Corner radius: theme radius token, px, `'none'` or `'full'`. @default 'md' |
+| `size` | `AlertSize` | — | `'md'` | Density of the alert. Scales the padding, the gap beside the icon, the title and body text, and the icon (including the close icon). |
 | `titleProps` | `Omit<TextProps, 'children'>` | — | — | Override props applied to the title `<Text>` (style, fw, ff, size, c). |
 | `bodyProps` | `Omit<TextProps, 'children'>` | — | — | Override props applied to the body `<Text>` (the `children` content). |
 | `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
@@ -539,7 +559,7 @@ The Progress component displays the completion progress of a task or process. Su
 | `transitionDuration` | `number` | — | `0` | Animate fill changes over this many ms. `0` (and reduced motion) jumps straight to the value. @default 0 |
 | `orientation` | `ProgressOrientation` | — | `'horizontal'` | Axis the bar fills along. Vertical bars fill bottom-up. @default 'horizontal' |
 | `length` | `number \| `${number}%`` | — | — | Length along the main axis. Vertical bars default to 160. |
-| `trackColor` | `string` | — | — | Track (unfilled) color. Defaults to the theme's `backgrounds.border`. |
+| `trackColor` | `string` | — | `theme.backgrounds.track, else theme.backgrounds.border` | Track (unfilled) color. |
 | `aria-label` | `string` | — | — | Accessible name. Defaults to the `label` (web: by reference). |
 | `aria-valuetext` | `string` | — | — | Spoken value text, e.g. `"3 of 8 files"`. Defaults to the percentage. |
 | `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
@@ -580,6 +600,7 @@ The Progress component displays the completion progress of a task or process. Su
 | `labelGap` | `SizeValue` | — | `'xs'` | Gap between the label block and the bar — a theme spacing token or pixel value. @default 'xs' |
 | `labelProps` | `Omit<TextProps, 'children'>` | — | — | Override props applied to the label `<Text>` |
 | `descriptionProps` | `Omit<TextProps, 'children'>` | — | — | Override props applied to the description `<Text>` |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Ring
 
@@ -740,3 +761,102 @@ Open an emoji picker from a custom pressable. Desktop uses an anchored popover a
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
+
+## Drawer
+
+Drawer slides a panel in from an edge of the screen, as a modal overlay or a non-modal side panel.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `opened` | `boolean` | — | `false` | Whether the drawer is shown. The exit transition runs when this turns false. |
+| `onClose` | `() => void` | — | — | Called when the user asks to close the drawer (close button, Escape, backdrop press, swipe, Android back) and the close guard allows it. Set `opened` to false in response. |
+| `position` | `DrawerPosition` | — | `'right'` | Edge the drawer slides in from. @default 'right' |
+| `size` | `DrawerSize` | — | `'md'` | Width (side drawers) or height (top / bottom) of the panel. @default 'md' |
+| `title` | `string \| null` | — | — | Title shown in the header; also the drawer's accessible name. |
+| `accessibilityLabel` | `string` | — | — | Accessible name when there is no `title`. |
+| `titleProps` | `Omit<TextProps, 'children'>` | — | — | Override props applied to the title `<Text>`. |
+| `children` | `ReactNode` | — | — | Drawer body content. A direct child `<Drawer.Footer>` is pinned to the bottom like `footer`. |
+| `withCloseButton` | `boolean` | — | `true` | Show the close button in the header. @default true |
+| `closeButtonLabel` | `string` | — | `'Close drawer'` | Accessible label of the close button. @default 'Close drawer' |
+| `withOverlay` | `boolean` | — | `true` | Dim and block the page behind the drawer. `false` makes it a non-modal panel: no scrim, no focus trap, and the page stays interactive. A non-modal drawer opened while a `Dialog` (or modal drawer) is open renders inside that dialog's window, above it; one that was already open stays under a dialog opened later. |
+| `closeOnBackdropPress` | `boolean` | — | `true` | Close when the scrim is pressed. @default true |
+| `closeOnEscape` | `boolean` | — | `true` | Close on Escape (web) and Android hardware back. @default true |
+| `trapFocus` | `boolean` | — | `withOverlay` | Keep Tab focus cycling inside the drawer (web). Setting it on a non-modal drawer (`withOverlay={false}`) also moves focus into the panel when it opens. |
+| `returnFocus` | `boolean` | — | `true` | Return focus to the element that had it when the drawer opened, if focus is inside the drawer when it closes (web). Applies to modal and non-modal drawers alike. |
+| `withSwipe` | `boolean` | — | `true on iOS / Android, false on web` | Swipe the panel toward its edge to dismiss it. @default true on iOS / Android, false on web |
+| `footer` | `ReactNode` | — | — | Content pinned to the bottom edge of the panel, usually its actions; the body above it scrolls. |
+| `radius` | `number \| 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | — | `0` | Corner radius of the panel's inner corners (px or a radius token). @default 0 |
+| `keepMounted` | `boolean` | — | `false` | Keep the drawer's content mounted (hidden) while it is closed, so its state survives. A kept-mounted drawer renders in an overlay layer rather than in a native modal window, and stays in the one it was mounted in: rendered inside a `Dialog` it shows above that dialog, but rendered outside one it sits below any open `Dialog` on iOS / Android (a native modal window always draws over the app's root view). |
+| `fullScreenBelow` | `BreakpointKey \| number` | — | — | Cover the whole viewport while it is narrower than this theme breakpoint (`'sm'`) or px width. |
+| `onBeforeClose` | `DialogCloseGuard` | — | — | Close guard: called before every user-initiated close with what asked. Return or resolve `false` to keep the drawer open; while a returned promise is pending, further close attempts are ignored (a swiped panel springs back). Descendants can add guards with `useDialogCloseGuard`. |
+| `transitionDuration` | `number` | — | `250` | Length of the slide transition in ms; `0` shows and hides instantly. Always 0 under reduced motion. |
+| `p` | `SpacingValue` | — | — | Body padding. Defaults to 20 (8 on top below the header); `p={0}` lets content run edge to edge, `px` / `py` / `pt` / … set single edges. |
+| `zIndex` | `number` | — | `theme `modal` layer` | Stacking order of a non-modal or kept-mounted drawer. @default theme `modal` layer |
+| `style` | `StyleProp<ViewStyle>` | — | — | Style overrides for the drawer body. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+| `m` | `number` | — | — | Margin applied to all sides |
+| `mt` | `number` | — | — | Margin applied to the top side |
+| `mr` | `number` | — | — | Margin applied to the right side |
+| `mb` | `number` | — | — | Margin applied to the bottom side |
+| `ml` | `number` | — | — | Margin applied to the left side |
+| `mx` | `number` | — | — | Horizontal margin applied to left and right sides |
+| `my` | `number` | — | — | Vertical margin applied to top and bottom sides |
+| `pt` | `number` | — | — | Padding applied to the top side |
+| `pr` | `number` | — | — | Padding applied to the right side |
+| `pb` | `number` | — | — | Padding applied to the bottom side |
+| `pl` | `number` | — | — | Padding applied to the left side |
+| `px` | `number` | — | — | Horizontal padding applied to left and right sides |
+| `py` | `number` | — | — | Vertical padding applied to top and bottom sides |
+| `w` | `DimensionProp` | — | — | Width |
+| `h` | `DimensionProp` | — | — | Height |
+| `miw` | `DimensionProp` | — | — | Minimum width |
+| `maw` | `DimensionProp` | — | — | Maximum width |
+| `mih` | `DimensionProp` | — | — | Minimum height |
+| `mah` | `DimensionProp` | — | — | Maximum height |
+| `bg` | `ThemeColor` | — | — | Background: a `theme.backgrounds` token (`'surface'`, `'subtle'`, `'elevated'`…), a palette name (its subtle tint), `'primary.5'` shade syntax, or any CSS color. |
+| `opacity` | `number` | — | — | Opacity, `0`–`1` |
+| `lightHidden` | `boolean` | — | — | Do not render in the light color scheme. |
+| `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
+| `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
+| `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+
+## Tour
+
+Tour walks users through an interface step by step, dimming the screen around a highlighted `Tour.Target` and showing a card next to it.  Targets are matched to steps by id, per tour: a `Tour.Target` rendered inside `<Tour>…</Tour>`, or given a `tour` prop (a `useTour` controller or a tour `id`), belongs to that tour alone, and any other target is shared. A tour uses its own target when it has one under the id and a shared one otherwise; it never uses another tour's, so two tours can reuse the same ids.  `onClose(reason, step, index)` runs for every close with what caused it: `finish`, `skip`, `close-button`, `escape-key`, `backdrop-press`, `back-button` or `programmatic`. `onFinish` runs only when the last step is completed and `onSkip` only for the Skip button or `skip()`.  The cut-out follows its target as it moves: layout changes everywhere, plus scrolling and resizing on web. Native scroll containers report nothing by themselves, so when a target can scroll while the tour is open, call `tour.remeasure()` (or `Tour.remeasure()`) from the container's `onScroll`. Steps with `allowTargetInteraction` are followed frame by frame on native without it.  Built-in labels are translated through the i18n keys `plocks.back`, `plocks.next`, `plocks.finish`, `plocks.skip`, `plocks.close` and `plocks.step_of`; the `labels` prop overrides them.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `controller` | `TourController` | — | — | Controller from `useTour`. When set, `id` and the state props and callbacks below are ignored: pass them to `useTour`. |
+| `id` | `string` | — | `a generated id` | Identifies the tour to its targets: `<Tour.Target tour="…">` belongs to the tour with that id. @default a generated id |
+| `children` | `React.ReactNode` | — | — | Content that belongs to this tour. Every `Tour.Target` inside is this tour's own, so its ids cannot collide with another tour's. Optional: targets outside (with no `tour` prop) are shared by all tours. |
+| `steps` | `TourStep[]` | — | — | Steps of the tour (when no `controller` is passed). |
+| `opened` | `boolean` | — | — | Whether the tour is opened (controlled). |
+| `defaultOpened` | `boolean` | — | `false` | Whether the tour starts opened (uncontrolled). @default false |
+| `onOpenChange` | `(opened: boolean) => void` | — | — | Called when the tour opens or closes. |
+| `step` | `number` | — | — | Index of the active step (controlled). |
+| `defaultStep` | `number` | — | `0` | Index of the initial step (uncontrolled). @default 0 |
+| `onStepChange` | `(index: number, step: TourStep) => void` | — | — | Called when the active step changes. |
+| `onFinish` | `() => void` | — | — | Called when the tour is completed from its last step. |
+| `onSkip` | `(step: TourStep \| undefined, index: number) => void` | — | — | Called when the user skips the tour with the Skip button; not for Escape, the close button or the scrim (see `onClose`). |
+| `onClose` | `(reason: TourCloseReason, step: TourStep \| undefined, index: number) => void` | — | — | Called whenever the tour closes itself, with what closed it and the step it was on. Runs before `onFinish` / `onSkip`. |
+| `renderCard` | `(context: TourCardContext) => React.ReactNode` | — | — | Replace the step card. The returned element is placed and focus-trapped like the default card. |
+| `labels` | `Partial<TourLabels>` | — | — | Button and counter text. Defaults are translated through `useI18n` (`plocks.back`, `plocks.next`, `plocks.finish`, `plocks.skip`, `plocks.close`, `plocks.step_of`). |
+| `withProgress` | `boolean` | — | `false` | Show a progress bar in the card. @default false |
+| `withCounter` | `boolean` | — | `true` | Show the "2 of 5" step counter. @default true |
+| `withSkip` | `boolean` | — | `true` | Show the Skip button. @default true |
+| `withCloseButton` | `boolean` | — | `true` | Show the close button. @default true |
+| `scrimOpacity` | `number` | — | — | Opacity of the scrim, 0–1. Defaults to the theme scrim token's own alpha. |
+| `scrimColor` | `string` | — | `theme.backgrounds.scrim` | Scrim color. @default theme.backgrounds.scrim |
+| `closeOnScrimPress` | `boolean` | — | `false` | Close the tour when the scrim is pressed (reason `backdrop-press`). @default false |
+| `closeOnEscape` | `boolean` | — | `true` | Close the tour on Escape (web, reason `escape-key`) / hardware back (Android, reason `back-button`). @default true |
+| `withKeyboardNavigation` | `boolean` | — | `true` | Left / Right arrow keys move between steps (web). @default true |
+| `spotlightPadding` | `number` | — | `6` | Default space between a target and the edge of the cut-out, px. @default 6 |
+| `spotlightRadius` | `number` | — | `8` | Default corner radius of the cut-out, px. @default 8 |
+| `offset` | `number` | — | `12` | Gap between the cut-out and the card, px. @default 12 |
+| `cardWidth` | `number` | — | `320` | Width of the card, px; capped to the viewport. @default 320 |
+| `targetTimeout` | `number` | — | `600` | How long to wait for a step's target to mount before centering the card, ms. @default 600 |
+| `onTargetMissing` | `(step: TourStep, index: number) => void` | — | — | Called when a step's target was not found within `targetTimeout`. |
+| `transitionDuration` | `number` | — | `250` | Duration of the cut-out's travel from one step's target to the next, ms. 0 under reduced motion. Following a target that moves (scrolling, layout) is never animated. @default 250 |
+| `withinPortal` | `boolean` | — | `true` | Render at the app root through the OverlayProvider. @default true |
+| `zIndex` | `number` | — | `theme modal layer` | Stacking order. @default theme modal layer |
+| `testID` | `string` | — | — | Test identifier for the root element. |

@@ -1,6 +1,6 @@
 ---
 name: plocks-forms
-description: Build forms with the @plocks/ui React Native library. Use when composing form screens with Form/Form.Field/Form.Input/Form.Submit or FormLayout/ControlField, wiring input components (Input, PasswordInput, TextArea, NumberInput, Select, AutoComplete, Checkbox, Switch, RadioGroup, SegmentedControl, Slider, PinInput, PhoneInput, DatePickerInput, TimePickerInput, ColorInput, FileInput), implementing validation (validationSchema, validationRules, validateValue, on-submit/on-blur with React state), choosing controlled vs uncontrolled inputs (value/onChangeText vs onChange, defaultValue/defaultChecked), or handling keyboards (KeyboardAwareLayout, KeyboardManagerProvider) and form accessibility.
+description: Build forms with the @plocks/ui React Native library. Use when composing form screens with Form/Form.Field/Form.Input/Form.Submit or FormLayout/ControlField, wiring input components (Input, PasswordInput, TextArea, NumberInput, Select, AutoComplete, Checkbox, Switch, RadioGroup, SegmentedControl, Slider, PinInput, PhoneInput, DatePickerInput, TimePickerInput, ColorInput, FileInput), using the headless useForm hook (FormController, nested paths, list helpers, schemaResolver), implementing validation (validationSchema, validationRules, validateValue, on-submit/on-blur with React state), choosing controlled vs uncontrolled inputs (value/onChangeText vs onChange, defaultValue/defaultChecked), or handling keyboards (KeyboardAwareLayout, KeyboardManagerProvider) and form accessibility.
 ---
 
 # plocks Forms
@@ -22,7 +22,7 @@ Four reference files sit alongside this one:
   nothing.
 - `references/patterns.md` — complete copy-paste screens.
 
-## The form model — two valid approaches
+## The form model
 
 **1. Plain React state (recommended default).** Every input is a controlled component. Hold values and errors in `useState`, validate on submit and/or blur, pass `error` strings back into the inputs. This works uniformly across all control types.
 
@@ -56,8 +56,101 @@ Async validation keeps the latest field response and discards obsolete responses
 - `getFieldProps(name)` returns `{ value, onChangeText, onBlur, error, name }` — `error` is only exposed once the field is `touched`, and `value` falls back to `''`. That contract fits `Input`/`PasswordInput`/`TextArea`/`AutoComplete`. Other controls use different prop names (below), so wire them with `values`, `setFieldValue`, `setFieldTouched` from `useFormContext()` instead.
 - `Form.Submit` renders a `Button` with its children and shows loading while submission is pending. It disables itself while `isSubmitting`, when the form is `disabled`, or when `isValid` is false.
 - `Form.Field`'s `dependsOn` (show/hide/enable/disable/require based on other fields) works; `validation` adds field-level rules, and `validateWhen` conditionally runs them alongside `validationSchema`.
-- The `validation` prop on `InputProps` is accepted but currently **inert** on `Input` — validation lives at the Form level or in your own state logic.
+- `Input`'s own `validation` prop (`ValidationRule[]`) works outside a `Form`: the rules run after the field is first blurred and then on every change (debounced by `debounceMs`), and the first failing message is shown while no `error` prop is given. It does not report to a `Form` or block its submit; use `validationSchema` for that.
 - A `required` rule passes for `false` (it only rejects `undefined`/`null`/`''`), so validate checkboxes with a `custom` rule: `{ type: 'custom', validator: (v) => v === true, message: '...' }`.
+
+## `useForm` — the headless form hook (0.5.0)
+
+`useForm` is a third option, independent of the `Form` compound: a form store
+with no UI. Use it for larger forms, nested values, lists, or schema
+validation. It is uncontrolled by default, so a keystroke re-renders only the
+field that subscribes to it.
+
+```tsx
+import { Button, Checkbox, FormController, Input, isEmail, isNotEmpty, useForm } from '@plocks/ui';
+
+function SignIn() {
+  const form = useForm({
+    initialValues: { email: '', password: '', remember: false },
+    validate: {
+      email: isEmail('Enter a valid email'),
+      password: isNotEmpty('Enter your password'),
+    },
+  });
+
+  return (
+    <>
+      <FormController form={form} name="email">
+        {(field) => <Input label="Email" {...field.inputProps} />}
+      </FormController>
+      <FormController form={form} name="remember" type="checkbox">
+        {(field) => <Checkbox label="Remember me" {...field.inputProps} />}
+      </FormController>
+      <Button loading={form.submitting} onPress={form.onSubmit((values) => save(values))}>
+        Sign in
+      </Button>
+    </>
+  );
+}
+```
+
+- **Bind a field** with `<FormController form={form} name="path">` and spread
+  `field.inputProps`. Pass `type="checkbox"`, `"switch"`, `"select"` or
+  `"number"` for controls that do not use `value` / `onChangeText`.
+  `form.getInputProps(path, { type })` returns the same binding without the
+  per-field subscription.
+- **Paths are dotted**: `team.name`, `members.0.email`. List helpers
+  (`insertListItem`, `removeListItem`, `reorderListItem`) move errors with
+  their items. Read a list to render it with `useWatchValue(form, 'members')`.
+- **`validate`** is a rules record that mirrors the values, a function
+  returning every error, or a Standard Schema (zod, valibot, arktype), directly
+  or through `schemaResolver(schema)`. Built-in rules: `isNotEmpty`, `isEmail`,
+  `matches`, `isInRange`, `hasLength`, `matchesField`, and
+  `when(condition, rule)` for conditional rules.
+- **Validation runs on submit by default.** Opt in per field with
+  `validateInputOnBlur` / `validateInputOnChange` (`true` or a list of paths).
+- **`form.onSubmit(onValid, onInvalid?)`** returns a handler for a `Button`'s
+  `onPress`. `form.submitting` is true while the handler's promise is pending.
+  `form.focusInput(path)` focuses a field, for example the first invalid one.
+
+### `<Form form={form}>`: the compound on the hook's store
+
+Pass the object `useForm` returns as `form` and the `Form` compound runs on that
+store. Field names are paths, lists work, and each part re-renders only for its
+own value or error.
+
+```tsx
+const form = useForm({
+  initialValues: { team: { name: '' }, members: [{ email: '' }] },
+  validate: { team: { name: isNotEmpty('Name the team') }, members: { email: isEmail('Enter a valid email') } },
+  validateInputOnBlur: true,
+});
+
+<Form form={form} onSubmit={values => save(values)}>
+  <Form.Field name="team.name" label="Team name">
+    <Form.Input />
+  </Form.Field>
+  <Form.Field name="members.0.email" label="Member 1">
+    <Form.Input />
+  </Form.Field>
+  <Form.Submit>Create team</Form.Submit>
+</Form>
+```
+
+In this mode:
+
+- The `useForm` options own the values and validation timing. `initialValues`,
+  `validate`, `validateOnChange` and `validateOnBlur` on `<Form>` are ignored.
+- Errors show as soon as they exist, not only after the field is touched.
+- A failed submit focuses the first invalid field that has an input.
+- `Form.Submit` is disabled while any error exists.
+- `useFormContext().form` is the `useForm` object, for custom fields that use
+  `getInputProps` or `useFormField`.
+
+Without the `form` prop, `<Form>` keeps its own state and a `useForm` object
+elsewhere on the screen is unrelated to it: a `FormController` inside a plain
+`<Form>` is not seen by `Form.Submit`. See `references/api.md` for the full
+surface.
 
 ## Field anatomy: labels, help text, errors
 
@@ -69,7 +162,7 @@ Text-family inputs (`Input`, `PasswordInput`, `TextArea`, `NumberInput`, `Slider
 - `error` — **string** message below the field; also switches the field into error styling
 - `labelProps` / `descriptionProps` — style overrides for the label/description `<Text>`
 
-`Select` and `AutoComplete` have their own props but the same `label`/`description`/`helperText`/`error`/`required` names. `Checkbox`, `Switch`, `Radio`, `RadioGroup`, `ControlField`, `ColorInput` have `label`, `description`, and `error` (no `helperText`).
+`Select`, `AutoComplete`, `ColorInput`, `Checkbox`, `Switch` and `Radio` have their own props but the same `label`/`description`/`helperText`/`error` names. `ControlField` has `label`, `description`, and `error` (no `helperText`); `SegmentedControl` has `label` and `description` only.
 
 ## Controlled vs uncontrolled + prop-name cheat sheet
 
@@ -77,11 +170,11 @@ Prop names differ per control — React Native text inputs use `onChangeText`, m
 
 | Component | Value prop | Change handler | Uncontrolled |
 | --- | --- | --- | --- |
-| `Input`, `PasswordInput`, `TextArea`, `AutoComplete` | `value: string` | `onChangeText(text)` | `defaultValue` (TextArea only) |
-| `NumberInput` | `value?: number` | `onChange(value: number \| undefined)` | — |
+| `Input`, `PasswordInput`, `TextArea`, `AutoComplete` | `value: string` | `onChangeText(text)` | `defaultValue` |
+| `NumberInput` | `value?: number` | `onChange(value: number \| undefined)` | `defaultValue` |
 | `Select<T>` | `value?: T \| null` | `onChange(value, option)` | `defaultValue` |
 | `Checkbox`, `Switch` | `checked: boolean` | `onChange(checked)` | `defaultChecked` |
-| `ControlField` | `isSelected` (alias `checked`) | `onSelectedChange` (alias `onChange`) | `defaultSelected` |
+| `ControlField` | `checked: boolean` | `onChange(checked)` | `defaultChecked` |
 | `Radio`, `RadioGroup`, `SegmentedControl` | `value: string` | `onChange(value)` | `defaultValue` (SegmentedControl) |
 | `Slider` / `RangeSlider` | `value: number` / `[number, number]` | `onChange(value)` | `defaultValue` |
 | `PinInput` | `value: string` | `onChange(pin)` + `onComplete(pin)` | `defaultValue` |
@@ -96,10 +189,10 @@ Prop names differ per control — React Native text inputs use `onChangeText`, m
 
 `ValidationRule`: `{ type: 'required' | 'minLength' | 'maxLength' | 'pattern' | 'custom' | 'passwordStrength', value?, message, validator? }`.
 
-Rule builders and the runner live on the `Input` subpath (not the package root):
+Rule builders and the runner are root exports (the `@plocks/ui/Input` subpath has them too):
 
 ```tsx
-import { validationRules, validateValue } from '@plocks/ui/Input';
+import { validationRules, validateValue } from '@plocks/ui';
 
 const rules = [validationRules.required(), validationRules.email()];
 const errors = await validateValue(email, rules); // Promise<string[]> of failed messages
@@ -111,6 +204,70 @@ Use them inside `validationSchema` (the `Form` runs `validateValue` per field: o
 
 - **`ControlField` / `ControlField.Group`** (root export) — a pressable row combining label + description + a checkbox/radio/switch indicator (`variant`, default `'switch'`; `indicatorPosition` default `'right'`). `ControlField.Group` wraps rows in an iOS-settings-style surface with dividers, `title`, and `footer`. Compose `ControlField.Label/.Description/.Indicator/.Error` for full control.
 - **`FormLayout` family** — `FormLayout`, `FormSection`, and `FormGroup` are root exports. The layout `FormField` is available from `@plocks/ui/FormLayout`; it is distinct from `Form.Field`. `FormLayout` centers a `maxWidth` column, `FormSection` groups fields under a title, and `FormGroup` arranges rows or columns.
+
+## Styling the parts of a field: the `styles` prop (0.5.0)
+
+`style` styles a field's root. `styles` targets its named parts, with a style
+object per part or a function of `(theme, props)`. Since 0.5.0 every field
+component takes it, and `theme.components[Name].styles` applies the same
+overrides to every instance (see `plocks-theming`).
+
+```tsx
+<Select
+  label="Favorite sport"
+  options={sports}
+  styles={{
+    label: { textTransform: 'uppercase', letterSpacing: 1 },
+    frame: { borderWidth: 2, borderRadius: 0 },
+    input: { fontWeight: '600' },
+    dropdown: { borderRadius: 0 },
+  }}
+/>
+```
+
+Every labelled field has the frame parts `root`, `label`, `description`,
+`error` and `helperText`. Each component adds its own:
+
+| Component | Parts besides the frame parts |
+| --- | --- |
+| `Input`, `PasswordInput`, `Search` | `frame` (the bordered box), `input` (the text), `startSection`, `endSection` |
+| `TextArea` | `frame`, `input`, `startSection`, `endSection`, `bottomSection`, `counter` |
+| `NumberInput` | `frame`, `input`, `startSection`, `endSection`, `controls` (the stacked up/down column), `control` (each step button) |
+| `PhoneInput` | `frame`, `input`, `startSection`, `endSection`, `dialCode` |
+| `Select` | `frame`, `input`, `startSection`, `endSection`, `dropdown` |
+| `AutoComplete` | `frame`, `input`, `startSection`, `endSection`, `pill`, `dropdown`, `option` |
+| `Cascader` | `frame`, `input`, `startSection`, `endSection`, `dropdown`, `option` |
+| `TreeSelect` | `frame`, `input`, `startSection`, `endSection`, `pills`, `pill`, `dropdown` |
+| `ColorInput` | `frame`, `input`, `startSection`, `endSection`, `preview`, `dropdown` |
+| `FileInput` | `control` (the button or drop zone), `controlLabel`, `fileList`, `file` |
+| `PinInput` | `cells` (the row), `cell` (one box), `input` (the character) |
+| `Slider`, `RangeSlider` | `track`, `activeTrack`, `thumb`, `tick`, `activeTick`, `tickLabel`, `valueLabel` |
+| `Form.Field` | none: the frame parts only |
+
+The choice controls have a different frame, `root`, `body` (the row holding
+the control and its label block), `label`, `description`, `error` and
+`helperText`, plus:
+
+| Component | Parts |
+| --- | --- |
+| `Checkbox`, `Radio` | `control`, `indicator` |
+| `Switch` | `control`, `track`, `thumb` |
+| `Rating` | `control` (the row of stars), `item` (one star) |
+
+Two have their own set: `ControlField` is `root`, `control` (the pressable
+row), `label`, `description`, `indicator` and `error`; `SegmentedControl` is
+`root`, `indicator`, `item`, `itemLabel`, `label` and `description`.
+
+- **`dropdown` styles the anchored popover only.** It is the floating surface
+  anchored to the field. When the field presents its options as a sheet or
+  modal instead of an anchored dropdown, that panel is not styled by it.
+- Parts drawn by your own render prop are not styled: `pill` is not applied to
+  `renderSelectedValue` / `renderPill` output, `option` not to `renderItem`,
+  and `file` not to `PreviewComponent`.
+- Precedence: `style` wins over `styles.root`, and `labelProps` /
+  `descriptionProps` win over `styles.label` / `styles.description`.
+- The date and time fields take `styles` too; their parts are in the
+  `plocks-dates` skill.
 
 ## Keyboard handling
 
@@ -128,8 +285,8 @@ Use them inside `validationSchema` (the `Form` runs `validateValue` per field: o
 ## Anything this skill does not cover
 
 This skill covers form composition, input components, validation, and keyboard
-handling. plocks is much larger — 100+ core UI components, 29 chart types, and
-52 documented hooks. Do not guess an API for something outside this scope;
+handling. plocks is much larger — 100+ core UI components, 30 chart types, and
+85 documented hooks. Do not guess an API for something outside this scope;
 fetch the generated docs instead:
 
 | What you need | Where |
@@ -138,7 +295,7 @@ fetch the generated docs instead:
 | One component or chart | `https://plocks.dev/llms/components/<Name>.md` |
 | One hook | `https://plocks.dev/llms/hooks/<useName>.md` |
 | Guides | `https://plocks.dev/llms/guides/{getting-started,accessibility,localization}.md` |
-| Everything in one file (~1.3 MB) | `https://plocks.dev/llms-full.txt` |
+| Everything in one file (over 2 MB) | `https://plocks.dev/llms-full.txt` |
 
 `<Name>` is the exact PascalCase export name — `.../llms/components/DataTable.md`,
 `.../llms/components/AreaChart.md`. Each page carries the component's full prop
@@ -157,9 +314,9 @@ Notably outside this skill:
 
 - **Reporting submit results** — `Toast` (via `useToast`), `Alert`,
   `LoadingOverlay`, `Dialog`. A form screen almost always needs one of these.
-- **Date/time *display* components** — only the `*Input` variants are covered
-  here; `Calendar`, `MiniCalendar`, `DatePicker`, `TimePicker`, `MonthPicker` and
-  `YearPicker` have their own pages.
+- **Date and time pickers in depth** — presets, `dropdownType`, range and
+  multiple selection, `DateTimePicker`, and the inline `Calendar`,
+  `DatePicker` and `TimePicker` → the `plocks-dates` skill.
 - **Tables and lists** for showing submitted data — `DataTable`, `DataList`,
   `Table`.
 - **Install and provider wiring** → the `plocks-setup` skill. **Screen

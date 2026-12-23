@@ -146,8 +146,11 @@ Two ways to build app chrome:
    Grid `span`/`columns` objects (only AppShell `ResponsiveSize` accepts `xs`).
 7. **Two breakpoint scales exist**: Grid resolves at 480/640/960/1200; `useBreakpoint()`
    reports at 576/768/992/1200. Don't expect them to flip at exactly the same width.
-8. **`hiddenFrom`/`visibleFrom` exist in the prop types but are not applied by the layout
-   primitives** — hide responsively by conditional rendering with `useBreakpoint()`.
+8. **`hiddenFrom` / `visibleFrom` hide the element, they do not restyle it.**
+   Every layout primitive applies the visibility props (`hiddenFrom="md"` hides at
+   `md` and wider, `visibleFrom="md"` shows only from `md` up, plus `lightHidden` /
+   `darkHidden`); a hidden element is not rendered. They follow the `useBreakpoint()`
+   scale. To switch between two layouts, render conditionally with `useBreakpoint()`.
 9. **`Card.Section` must be a direct child** of `Card` (fragment/View wrappers break the
    first/last padding detection).
 10. `gap`/spacing tokens top out at `'3xl'` (32) — for bigger separations use numbers.
@@ -189,7 +192,7 @@ Two ways to build app chrome:
 ## Anything this skill does not cover
 
 This skill covers layout primitives, the responsive system, and app chrome.
-plocks is much larger — 100+ core UI components, 29 chart types, and 52 documented hooks. Do not
+plocks is much larger — 100+ core UI components, 30 chart types, and 85 documented hooks. Do not
 guess an API for something outside this scope; fetch the generated docs instead:
 
 | What you need | Where |
@@ -198,7 +201,7 @@ guess an API for something outside this scope; fetch the generated docs instead:
 | One component or chart | `https://plocks.dev/llms/components/<Name>.md` |
 | One hook | `https://plocks.dev/llms/hooks/<useName>.md` |
 | Guides | `https://plocks.dev/llms/guides/{getting-started,accessibility,localization}.md` |
-| Everything in one file (~1.3 MB) | `https://plocks.dev/llms-full.txt` |
+| Everything in one file (over 2 MB) | `https://plocks.dev/llms-full.txt` |
 
 `<Name>` is the exact PascalCase export name — `.../llms/components/DataTable.md`,
 `.../llms/components/AreaChart.md`. Each page carries the component's full prop

@@ -27,8 +27,8 @@ Controlled inputs, validation on submit + on blur, error strings passed straight
 import { useState } from 'react';
 import {
   KeyboardAwareLayout, Column, Title, Text, Input, PasswordInput, Checkbox, Button,
+  validationRules, validateValue,
 } from '@plocks/ui';
-import { validationRules, validateValue } from '@plocks/ui/Input';
 
 const schema = {
   name: [validationRules.required('Name is required')],

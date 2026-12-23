@@ -3,7 +3,7 @@
 All components and types below are exported from the package root:
 `import { LineChart, ChartThemeProvider, ... } from '@plocks/charts';`
 
-## Chart catalog (24 components)
+## Chart catalog
 
 | Component | Primary data prop | Description |
 |---|---|---|
@@ -31,6 +31,15 @@ All components and types below are exported from the package root:
 | `SankeyChart` | `nodes: SankeyNode[]`, `links: SankeyLink[]` | Flow volumes between nodes; links `{ source, target, value }`. |
 | `NetworkChart` | `nodes: NetworkNode[]`, `links: NetworkLink[]` | Graph relationships; force/coordinate/circular/radial layouts, `onNodeFocus`/`onLinkFocus`. |
 | `MarimekkoChart` | `data: MarimekkoCategory[]` | Mosaic of variable-width columns: categorical mix vs. overall weight. |
+| `TreemapChart` | `data: TreemapNode[]` (`{ name, value?, color?, children? }`) | Hierarchy as nested tiles sized by value; `zoomOnClick` drills into a group with a breadcrumb. Added in 0.5.0. |
+| `SunburstChart` | `data: SunburstNode[]` (`{ name, value?, color?, children? }`) | Hierarchy as concentric rings, one ring per level; `zoomOnClick` re-roots on a segment. |
+| `WaffleChart` | `data: WaffleChartCell[]` (`{ name, value, color? }`) | Part-to-whole as a grid of cells (10 × 10 by default); `total` leaves the rest empty for progress toward a goal. |
+| `BulletChart` | `value` + `target` + `ranges`, or `data: BulletChartItem[]` | One measure against a target and qualitative bands; several bullets share one scale. |
+| `MatrixChart` | `data: MatrixChartCell[]` (`{ x: string, y: string, value: number \| null }`) | Categorical grid of colored cells with row and column labels; missing pairs render empty. |
+| `CalendarHeatmapChart` | `data: Record<'YYYY-MM-DD', number>` or `{ date, value }[]` | Daily values on a week-column calendar (contribution graph). |
+
+That is all 30 chart components the package exports. `ChartBrush`, also a root
+export, is a range-selection strip to pair with a chart, not a chart itself.
 
 ## Common data shapes (verbatim from source)
 
@@ -137,10 +146,215 @@ interface SparklinePoint { x: number; y: number; }
   `showTrendline: boolean | 'overall' | 'per-series'`, `trendlineColor`,
   `quadrants: ScatterQuadrantConfig` (`x`, `y`, `fills`, `labels`, `showLines`).
 
+## Hierarchy, grid and KPI charts
+
+The data and mark types named in this section (`TreemapNode`,
+`TreemapChartTile`, `SunburstNode`, `SunburstChartSegment`, `WaffleChartCell`,
+`WaffleChartSegment`, `BulletChartItem`, `BulletChartRange`,
+`BulletChartDatum`, `MatrixChartCell`, `CalendarHeatmapChartEntry`,
+`CalendarHeatmapChartDay`) are type exports of the package root.
+
+These six take `ChartInteractionCallbacks` (`onPress`, `onDataPointPress`) and
+a `tooltip` whose `formatter` receives the resolved mark named below. None of
+them take the cartesian `xAxis` / `yAxis` / `grid` config or the pan/zoom
+props.
+
+### TreemapChart and SunburstChart
+
+Both take the same tree. A leaf needs a `value`; a parent without one takes
+the sum of its children.
+
+```ts
+interface TreemapNode {   // SunburstNode has the same fields
+  name: string;
+  value?: number;
+  color?: string;         // descendants without a color take a tint of it
+  children?: TreemapNode[];
+  data?: any;
+}
+```
+
+- `TreemapChart`: `gap` (2), `padding` (0), `radius`, `colors`, `withLabels`
+  (true), `withValues` (true), `labelColor`, `labelFontSize`, `valueFormatter`,
+  `zoomOnClick` (false), `rootLabel` (`'All'`), `onZoomChange(node | null, path)`,
+  `onNodePress(node, path)`, `legend`, `disableAnimation`. Tooltip and press
+  callbacks receive a `TreemapChartTile`.
+- `SunburstChart`: `innerRadius` (0.2, a ratio of the outer radius), `ringGap`
+  (0), `padAngle` (0, degrees), `strokeColor`, `strokeWidth` (1), `maxDepth`,
+  `withLabels` (true), `labelColor`, `labelFontSize`, `zoomOnClick` (false),
+  `onSegmentPress(node, path)`, `valueFormatter`, `legend`,
+  `disableAnimation`. Tooltip and press callbacks receive a
+  `SunburstChartSegment`.
+- A tile and a segment carry the same fields: `key` (index path such as
+  `"0/2/1"`), `name`, `value`, `color`, `depth` (1 = top level), `node`,
+  `path`, `parentValue`, `total`, `shareOfParent`, `shareOfTotal`,
+  `hasChildren`, `data`.
+- The `legend` lists the top-level branches and is hidden unless
+  `legend={{ show: true }}`.
+- With `zoomOnClick`, a treemap shows a breadcrumb to go back up; a sunburst
+  goes up one level when its center is pressed.
+
+```tsx
+import { SunburstChart, TreemapChart } from '@plocks/charts';
+
+// TreemapNode[]; the same array is a valid SunburstNode[]
+const disk = [
+  { name: 'Media', children: [{ name: 'Photos', value: 72 }, { name: 'Videos', value: 26 }] },
+  { name: 'Apps', children: [{ name: 'Xcode', value: 12 }, { name: 'Chrome', value: 1.5 }] },
+  { name: 'Documents', value: 22 },
+];
+
+<TreemapChart data={disk} zoomOnClick h={320} />
+<SunburstChart data={disk} zoomOnClick maw={400} />
+```
+
+### WaffleChart
+
+```ts
+interface WaffleChartCell { name: string; value: number; color?: string; data?: any }
+```
+
+Props: `total` (defaults to the sum of the values, which fills the grid; a
+larger total leaves cells empty; a smaller one is ignored), `rows` (10),
+`columns` (10), `gap` (4), `cellRadius` (2), `fillDirection`
+(`'left-to-right' | 'right-to-left' | 'top-to-bottom' | 'bottom-to-top'`,
+default `'bottom-to-top'`), `emptyColor`, `legend` (shown below the grid by
+default; `{ show: false }` hides it), `disableAnimation`. Tooltip and press
+callbacks receive a `WaffleChartSegment`: the cell plus resolved `color`,
+`count` (grid cells allocated) and `percentage` (0–1 of `total`).
+
+```tsx
+import { WaffleChart } from '@plocks/charts';
+
+<WaffleChart
+  title="Migration progress"
+  data={[
+    { name: 'Migrated', value: 412 },
+    { name: 'In review', value: 96 },
+  ]}
+  total={800}
+  maw={360}
+/>
+```
+
+### BulletChart
+
+One bullet from `value`, `target`, `label` and `description`, or several on a
+shared scale from `data`. With `data`, the chart-level `target` and `ranges`
+are defaults for rows that omit their own.
+
+```ts
+interface BulletChartRange { value: number; color?: string; label?: string }  // value = the band's upper bound
+interface BulletChartItem {
+  label?: string;
+  description?: string;
+  value: number;
+  target?: number;
+  ranges?: BulletChartRange[];
+  color?: string;
+  targetColor?: string;
+}
+```
+
+Props: `ranges` (cumulative upper bounds, lowest first), `min`, `max`
+(defaults to the largest value, target or range, rounded up to a tick),
+`orientation` (`'horizontal' | 'vertical'`, default `'horizontal'`),
+`valueFormatter`, `color`, `targetColor`, `barThickness` (0.33, a fraction of
+the band), `withAxis` (true), `ticks`, `disableAnimation`. Tooltip and press
+callbacks receive a `BulletChartDatum`: `{ kind: 'value' | 'target' | 'range',
+index, label, value, from?, color, item }`.
+
+```tsx
+import { BulletChart } from '@plocks/charts';
+
+<BulletChart
+  label="Revenue"
+  description="USD, Q3"
+  value={230000}
+  target={250000}
+  ranges={[
+    { value: 150000, label: 'Poor' },
+    { value: 225000, label: 'Average' },
+    { value: 300000, label: 'Good' },
+  ]}
+  maw={520}
+/>
+```
+
+### MatrixChart
+
+```ts
+interface MatrixChartCell { x: string; y: string; value: number | null; data?: any }
+```
+
+`x` is the column and `y` the row. Use it when both axes are categories;
+`HeatmapChart` covers numeric coordinates and the `{ rows, cols, values }`
+matrix form. Props: `xLabels` / `yLabels` (order and labels; default to the
+distinct values in data order), `withXLabels` / `withYLabels` (true),
+`xLabelsPosition` (`'top' | 'bottom'`, default `'bottom'`), `xLabelsRotation`
+(degrees, 0), `xLabelsHeight`, `yLabelsWidth`, `fontSize` (11), `colors`
+(interpolated low to high; four shades of the first accent color by default),
+`domain` (defaults to the data's min and max), `emptyColor`, `cellSize`
+(defaults to what fits the width, between 12 and 40), `gap` (2), `cellRadius`
+(2), `getCellProps(cell)` (per-cell SVG attributes: `fill`, `fillOpacity`,
+`stroke`, `strokeWidth`, `opacity`, `rx`, `ry`), `legend`
+(`{ show, labels: [low, high], align }`).
+
+```tsx
+import { MatrixChart } from '@plocks/charts';
+
+// MatrixChartCell[]
+const visitors = [
+  { x: '8 AM', y: 'Mon', value: 14 },
+  { x: '12 PM', y: 'Mon', value: 30 },
+  { x: '8 AM', y: 'Tue', value: 16 },
+  { x: '12 PM', y: 'Tue', value: null },
+];
+
+<MatrixChart
+  title="Visitors by hour"
+  data={visitors}
+  tooltip={{ formatter: ({ x, y, value }) => `${y} ${x}: ${value === null ? 'No data' : `${value} visitors`}` }}
+/>
+```
+
+### CalendarHeatmapChart
+
+`data` is a record keyed by `'YYYY-MM-DD'`, or an array of
+`{ date: string | Date, value: number }` (entries that share a day are
+summed). Keys are read as local calendar dates, never as UTC instants. Days
+with no entry, or a value of `0`, are drawn in `emptyColor`.
+
+Props: `startDate` (defaults to 364 days before `endDate`), `endDate`
+(defaults to today), `firstDayOfWeek` (`0` Sunday or `1` Monday, default `1`),
+`rectSize` (10), `gap` (1), `rectRadius` (2), `colors` (buckets low to high;
+four shades of the first accent color by default), `domain`, `emptyColor`,
+`withMonthLabels` (true), `monthLabels` (January first), `monthLabelsPosition`
+(`'top' | 'bottom'`), `withWeekdayLabels` (false), `weekdayLabels` (Sunday
+first, whatever `firstDayOfWeek` is), `weekdaysLabelsWidth`,
+`monthsLabelsHeight`, `fontSize` (11), `withOutsideDates` (true),
+`splitMonths` (false), `getRectProps(date, value)`, `legend`
+(`{ show, labels, align }`; labels default to `Less` and `More`). Tooltip and
+press callbacks receive `{ date: 'YYYY-MM-DD', value: number | null }`.
+
+```tsx
+import { CalendarHeatmapChart } from '@plocks/charts';
+
+<CalendarHeatmapChart
+  title="Contributions"
+  data={{ '2025-03-10': 4, '2025-03-11': 9, '2025-03-14': 2 }}
+  startDate="2025-01-01"
+  endDate="2025-12-31"
+  withWeekdayLabels
+  legend={{ show: true }}
+/>
+```
+
 ## Shared config objects (BaseChartProps and friends)
 
 Every chart extends `BaseChartProps`:
-`w`, `h`, `testID`, `style`, spacing (`m mt mr mb ml mx my p pt pr pb pl px py`),
+`w`, `h`, `aspectRatio`, `maw`, `miw`, `mah`, `mih`, `testID`, `style`,
+spacing (`m mt mr mb ml mx my p pt pr pb pl px py`), `accessibility`,
 `accessible`, `accessibilityLabel`, `accessibilityHint`, `accessibilityRole`,
 `importantForAccessibility`, `animationDuration`, `animationEasing`, `disabled`,
 `title`, `subtitle`, `useOwnInteractionProvider`, `suppressPopover`.
@@ -200,7 +414,7 @@ palette is also pushed into the module color scheme via
 `getColorFromScheme`).
 
 `numberFormat` controls numbers a chart renders without a formatter of its own
-— axis ticks, value/data labels, gauge and donut center values. The default,
+— axis ticks, value/data labels and donut center values. The default,
 `'compact'`, abbreviates: 9000 → "9K", 1,250,000 → "1.3M". Axis ticks only
 abbreviate when every tick stays exact (0 / 2.5K / 5K), otherwise the axis
 renders full numbers (1,200 / 1,210 / 1,220). `'full'` restores grouped digits

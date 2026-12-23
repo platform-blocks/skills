@@ -63,9 +63,45 @@ Form.Field provides field context to Form.Input, Form.Label and Form.Error. Plai
 
 `children` (string → the Button `title`; non-strings render literal `"Submit"`), `disabled?`, plus any `Button` props. Press calls `submitForm()`. Auto-disabled when `isSubmitting`, form `disabled`, or `!isValid`.
 
-## Validation utilities — `import { ... } from '@plocks/ui/Input'`
+## useForm (headless, root export)
 
-Not exported from the package root; use the `/Input` subpath. Also exports types `ValidationRule`, `PasswordStrengthRule`, `BaseInputProps`.
+`useForm(options)` returns a form object. It does not render anything and does
+not use the `Form` compound's context.
+
+| Option | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `mode` | `'uncontrolled' \| 'controlled'` | `'uncontrolled'` | Uncontrolled: a change re-renders only subscribers of that field |
+| `initialValues` | `Values` | — | Also what `reset()` restores |
+| `validate` | rules record, function, or Standard Schema | — | |
+| `validateInputOnChange` / `validateInputOnBlur` | `boolean \| string[]` | `false` | `*` in a path matches any list index (`users.*.name`) |
+| `clearInputErrorOnChange` | `boolean` | `true` | |
+| `transformValues` | `(values) => Transformed` | — | Applied before `onSubmit` |
+| `onValuesChange` | `(values, previous) => void` | — | |
+
+| Member | Notes |
+| --- | --- |
+| `getValues()`, `setValues(partial)`, `setFieldValue(path, value)` | |
+| `getInputProps(path, { type })` | `type`: `'input'` (default), `'checkbox'`, `'switch'`, `'select'`, `'number'` |
+| `validate()`, `validateField(path)`, `isValid(path?)` | May return a promise when a rule is async |
+| `setErrors`, `setFieldError(path, error)`, `clearErrors()`, `clearFieldError(path)` | Use `setFieldError` for server errors |
+| `isDirty(path?)`, `isTouched(path?)`, `reset()`, `resetField(path)`, `initialize(values)` | |
+| `insertListItem(path, item, index?)`, `removeListItem(path, index)`, `reorderListItem(path, { from, to })` | |
+| `onSubmit(onValid, onInvalid?)`, `onReset`, `submitting`, `setSubmitting` | |
+| `focusInput(path)` | Returns whether an input was focused |
+
+Field-level subscriptions for uncontrolled mode: `FormController` (render
+prop), `useFormField(form, path, options)`, `useWatchValue(form, path)`,
+`useDirty(form, path?)`, `useTouched(form, path?)`, `useFormErrors(form)`,
+`useSubmitting(form)`. `createFormContext()` builds a typed provider and hook
+pair for passing a form down the tree.
+
+Validators (each takes an optional error message): `isNotEmpty`, `isEmail`,
+`matches(pattern)`, `isInRange({ min, max })`, `hasLength(n | { min, max })`,
+`matchesField(field)`, `when(condition, rule)`.
+
+## Validation utilities — `import { validationRules, validateValue } from '@plocks/ui'`
+
+Both are root exports, and are also on the `@plocks/ui/Input` subpath, which additionally exports the types `ValidationRule`, `PasswordStrengthRule` and `BaseInputProps`.
 
 ```ts
 interface ValidationRule {
@@ -113,7 +149,7 @@ Also extends spacing (`p`, `m`, ...), layout, and border-radius system props.
 
 ### Input (InputProps extends BaseInputProps)
 
-`type` (`'text' \| 'password' \| 'email' \| 'tel' \| 'number' \| 'search'` — presets keyboardType/secureTextEntry/autoCapitalize/autoComplete), `autoComplete`, `keyboardType`, `multiline`, `numberOfLines`, `minLines`, `maxLines`, `maxLength`, `secureTextEntry`, `textInputProps` (raw RN TextInput props + `onKeyDown`/`onKeyUp`), `inputRef`, plus native passthroughs: `autoCapitalize`, `autoCorrect`, `autoFocus`, `returnKeyType`, `blurOnSubmit`, `selectTextOnFocus`, `textContentType`, `textAlign`, `spellCheck`, `inputMode`, `enterKeyHint`, `selectionColor`, `showSoftInputOnFocus`, `editable`. The `validation?: ValidationRule[]` prop exists but is currently ignored by the component. `type="password"` gets a built-in visibility toggle.
+`type` (`'text' \| 'password' \| 'email' \| 'tel' \| 'number' \| 'search'` — presets keyboardType/secureTextEntry/autoCapitalize/autoComplete), `autoComplete`, `keyboardType`, `multiline`, `numberOfLines`, `minLines`, `maxLines`, `maxLength`, `secureTextEntry`, `textInputProps` (raw RN TextInput props + `onKeyDown`/`onKeyUp`), `inputRef`, plus native passthroughs: `autoCapitalize`, `autoCorrect`, `autoFocus`, `returnKeyType`, `blurOnSubmit`, `selectTextOnFocus`, `textContentType`, `textAlign`, `spellCheck`, `inputMode`, `enterKeyHint`, `selectionColor`, `showSoftInputOnFocus`, `editable`. The `validation?: ValidationRule[]` prop runs its rules after the field is first blurred and then on every change (debounced by `debounceMs`); the first failing message is shown while no `error` prop is given. `type="password"` gets a built-in visibility toggle.
 
 ### PasswordInput
 
@@ -185,9 +221,9 @@ Extends BaseInputProps (label/error/helperText...). `variant` (`'standard' \| 'd
 
 Root exports: `ControlField`, `ControlFieldGroup`, `useControlField()`, `useControlFieldContext()`, `useControlFieldGroup()`.
 
-`ControlFieldProps`: `isSelected` (alias `checked`), `defaultSelected`, `onSelectedChange` (alias `onChange`) — `(selected: boolean) => void`, `isDisabled`/`disabled`, `isInvalid` (defaults true when `error` set), `isRequired`/`required`, `variant` (`'checkbox' \| 'radio' \| 'switch'`, default `'switch'`), `label`, `description`, `error` (string), `color`, `size`, `indicatorPosition` (`'left' \| 'right'`, default `'right'`), `control` (custom element; `checked`/`disabled` injected), `labelProps`, `descriptionProps`, `children` (compound mode), `accessibilityLabel`, `style`, `testID`, spacing props.
+`ControlFieldProps`: `checked`, `defaultChecked`, `onChange` — `(checked: boolean) => void`, `disabled`, `required`, `variant` (`'checkbox' \| 'radio' \| 'switch'`, default `'switch'`), `label`, `description`, `error` (string), `color`, `size`, `indicatorPosition` (`'left' \| 'right'`, default `'right'`), `control` (custom element; `checked`/`disabled` injected), `labelProps`, `descriptionProps`, `children` (compound mode), `accessibilityLabel`, `accessibilityHint`, `styles` (parts `root`, `control`, `label`, `description`, `indicator`, `error`), `style`, `testID`, spacing props.
 
-Compound parts: `ControlField.Label`, `ControlField.Description`, `ControlField.Indicator` (`variant?`, `children?` custom control), `ControlField.Error`, `ControlField.Group`. `useControlField()` exposes `{ isSelected, onSelectedChange, isDisabled, isInvalid, isRequired, size, color, variant }` for custom controls.
+Compound parts: `ControlField.Label`, `ControlField.Description`, `ControlField.Indicator` (`variant?`, `children?` custom control), `ControlField.Error`, `ControlField.Group`. `useControlField()` exposes `{ checked, onChange, disabled, invalid, required, size, color, variant }` for custom controls.
 
 `ControlFieldGroupProps`: `children`, `variant` (`'default' \| 'bordered' \| 'flush'`), `dividers` (default `true`), `insetDividers`, `radius` (`'sm' \| 'md' \| 'lg'` or number, default `'md'`), `size` (applied to all child fields), `title`, `footer`, `style`, `testID`, spacing props.
 

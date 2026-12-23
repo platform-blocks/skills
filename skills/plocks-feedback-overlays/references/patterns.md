@@ -5,10 +5,11 @@ Complete, runnable examples. Verified against `packages/ui/src`.
 ## App root — providers in the right order
 
 `PlocksProvider` brings the overlay engine and a `ToastProvider` (configured
-with its `toast` prop); `DialogProvider` you add yourself.
+with its `toast` prop). `DialogProvider` and its `DialogRenderer` you add
+yourself, when the app opens dialogs with `useDialog()` or `useSimpleDialog()`.
 
 ```tsx
-import { PlocksProvider, DialogProvider } from '@plocks/ui';
+import { PlocksProvider, DialogProvider, DialogRenderer } from '@plocks/ui';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
     >
       <DialogProvider>
         <RootNavigator />
+        <DialogRenderer />
       </DialogProvider>
     </PlocksProvider>
   );
@@ -71,141 +73,104 @@ toast.promise(api.upload(file), {
 
 ### Toasts from outside React
 
-Service modules, API clients and interceptors have no hooks, and the library
-exports no module-level toast object — `useToast()` is the only public entry
-point. Bridge it yourself: mount a one-line component inside `PlocksProvider`
-that publishes the API to a module-level handle.
-
-```tsx
-// lib/toastBridge.tsx
-import { useEffect } from 'react';
-import { useToast } from '@plocks/ui';
-
-type ToastApi = ReturnType<typeof useToast>;
-
-let api: ToastApi | null = null;
-const queued: ((api: ToastApi) => void)[] = [];
-
-/** Mount once, inside PlocksProvider. */
-export function ToastBridge() {
-  const toast = useToast();
-
-  useEffect(() => {
-    api = toast;
-    // Replay anything raised before the provider mounted.
-    while (queued.length) queued.shift()!(toast);
-    return () => {
-      if (api === toast) api = null;
-    };
-  }, [toast]);
-
-  return null;
-}
-
-/** Safe to call from anywhere, including before mount. */
-export const toast = {
-  success: (message: string) => run((a) => a.success(message)),
-  error: (message: string) => run((a) => a.error(message)),
-  info: (message: string) => run((a) => a.info(message)),
-};
-
-function run(fn: (api: ToastApi) => void) {
-  if (api) fn(api);
-  else queued.push(fn);
-}
-```
-
-```tsx
-// app/_layout.tsx
-<PlocksProvider>
-  <ToastBridge />
-  <RootNavigator />
-</PlocksProvider>
-```
+Service modules, API clients and interceptors have no hooks. Import the
+module-level `toasts` object; it has the same methods as `useToast()`. Calls
+made before a `ToastProvider` has mounted are queued and shown once it does.
 
 ```tsx
 // api/client.ts — no React involved
-import { toast } from '../lib/toastBridge';
+import { toasts } from '@plocks/ui';
 
 http.interceptors.response.use(undefined, (error) => {
-  if (error.response?.status === 401) toast.error('Session expired');
+  if (error.response?.status === 401) toasts.error('Session expired');
   return Promise.reject(error);
 });
 ```
 
-## Confirm dialog — the working version
+`toasts.promise()` is the exception: without a mounted provider it returns the
+promise untouched and shows nothing. Call it only after the app has rendered.
 
-`useSimpleDialog().confirm()` does not close itself (its buttons call
-`closeDialog('')`). Pass your own `id` to `openDialog` and close by that id:
+## Confirm dialog
+
+`useSimpleDialog().confirm()` opens a prompt whose Cancel and Confirm buttons
+call your callback and close it. It needs `DialogProvider` and
+`DialogRenderer` at the app root.
 
 ```tsx
-import { useCallback } from 'react';
+// app root
+import { DialogProvider, DialogRenderer, PlocksProvider } from '@plocks/ui';
+
+<PlocksProvider>
+  <DialogProvider>
+    <App />
+    <DialogRenderer />
+  </DialogProvider>
+</PlocksProvider>
+```
+
+```tsx
+import { Button, useSimpleDialog } from '@plocks/ui';
+
+function DeleteProject({ project }: { project: Project }) {
+  const dialog = useSimpleDialog();
+
+  const ask = () =>
+    dialog.confirm('This permanently removes the project and its data.', {
+      title: 'Delete project',
+      confirmText: 'Delete',
+      destructive: true,
+      // Only the two buttons can answer, so one of the callbacks always runs.
+      closable: false,
+      backdropClosable: false,
+      onConfirm: () => remove(project.id),
+    });
+
+  return <Button title="Delete" color="error" variant="outline" onPress={ask} />;
+}
+```
+
+Without `closable: false` and `backdropClosable: false`, the close button,
+Escape, Android back and a backdrop press also close the prompt, and they call
+neither `onConfirm` nor `onCancel`. Pass `variant: 'bottomsheet'` to open it
+as a sheet.
+
+For a prompt with different buttons or content, open it yourself and close it
+by the id `openDialog` returns:
+
+```tsx
 import { Button, Flex, Text, useDialog } from '@plocks/ui';
 
-export function useConfirm() {
+function useDiscardPrompt() {
   const { openDialog, closeDialog } = useDialog();
 
-  return useCallback(
-    (opts: {
-      title?: string;
-      message: string;
-      confirmText?: string;
-      cancelText?: string;
-      danger?: boolean;
-      onConfirm: () => void;
-      onCancel?: () => void;
-    }) => {
-      const id = `confirm-${Date.now()}`;
-      const dismiss = (fn?: () => void) => () => {
-        closeDialog(id);
-        fn?.();
-      };
-
-      openDialog({
-        id,
-        variant: 'modal',
-        title: opts.title ?? 'Are you sure?',
-        content: (
-          <Flex direction="column" gap="lg">
-            <Text>{opts.message}</Text>
-            <Flex direction="row" gap="sm" justify="flex-end">
-              <Button
-                title={opts.cancelText ?? 'Cancel'}
-                variant="outline"
-                onPress={dismiss(opts.onCancel)}
-              />
-              <Button
-                title={opts.confirmText ?? 'Confirm'}
-                variant="filled"
-                color={opts.danger ? 'error' : undefined}
-                onPress={dismiss(opts.onConfirm)}
-              />
-            </Flex>
+  return (onChoice: (choice: 'save' | 'discard') => void) => {
+    // Assigned before any button can be pressed.
+    let id = '';
+    const choose = (choice: 'save' | 'discard') => () => {
+      onChoice(choice);
+      closeDialog(id);
+    };
+    id = openDialog({
+      variant: 'modal',
+      title: 'Unsaved changes',
+      content: (
+        <Flex direction="column" gap="lg">
+          <Text>Save your changes before leaving?</Text>
+          <Flex direction="row" gap="sm" justify="flex-end">
+            <Button title="Discard" variant="outline" color="error" onPress={choose('discard')} />
+            <Button title="Save" onPress={choose('save')} />
           </Flex>
-        ),
-        onClose: opts.onCancel,
-      });
-
-      return id;
-    },
-    [openDialog, closeDialog],
-  );
+        </Flex>
+      ),
+    });
+    return id;
+  };
 }
-
-// usage
-const confirm = useConfirm();
-confirm({
-  title: 'Delete project',
-  message: 'This permanently removes the project and its data.',
-  confirmText: 'Delete',
-  danger: true,
-  onConfirm: () => remove(project.id),
-});
 ```
 
 ## Controlled dialog with a form
 
-`visible` is required and fully controlled — pair it with `useDisclosure`.
+`Dialog` is controlled through `opened` — pair it with `useDisclosure`.
 
 ```tsx
 import {

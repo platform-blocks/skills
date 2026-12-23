@@ -56,14 +56,16 @@ Data-driven, and it owns the content area — each item carries its own `content
     { key: 'activity', label: 'Activity', content: <Activity />, icon: <Icon name="clock" size="sm" /> },
     { key: 'billing',  label: 'Billing',  content: <Billing />, disabled: !isAdmin },
   ]}
-  variant="line"          // 'line' | 'chip' | 'card' | 'folder'
+  variant="line"          // 'line' | 'chip' | 'card' | 'folder' | 'inset' | 'contained'
   onChange={(key) => track('tab', key)}
 />
 ```
 
 Uncontrolled by default (first item active). Pass `value` + `onChange` to
 control it. `orientation="vertical"`, `scrollable` for overflow, `location`
-(`'start' | 'end'`) for where the strip sits.
+(`'start' | 'end'`) for where the strip sits. The `inset` variant (0.5.0) is a
+segmented control in a tinted track; `contained` puts the tabs and the panel
+in one bordered container.
 
 Set **`navigationOnly`** when the tabs should only switch routes and you render
 the body yourself — `content` is then ignored.
@@ -81,6 +83,12 @@ the body yourself — `content` is then ignored.
   maxItems={4}                            // collapses the middle
 />
 ```
+
+`collapse` (0.5.0) instead moves the links that do not fit on one line into an
+overflow menu behind a "…" trigger, earliest first; the current page always
+stays visible. `collapse={{ minVisible: 2 }}` keeps that many trailing links
+out of the menu, and with `collapse`, `maxItems` caps how many links stay
+visible. The trail needs a bounded width to measure against.
 
 ## Pagination
 
@@ -163,6 +171,8 @@ matching without showing extra text.
 ```
 
 Pass `initialData` so prerendered pages show the list before hydration.
+`variant` is `'filled' | 'outline' | 'ghost' | 'none'` (the default) or, since
+0.5.0, `'rail'`.
 
 ## Link
 
@@ -171,8 +181,8 @@ Pass `initialData` so prerendered pages show the list before hydration.
 <Link onPress={() => router.push('/settings')} variant="hover-underline">Settings</Link>
 ```
 
-`variant`: `'default' | 'subtle' | 'hover-underline'`. `color` also accepts
-`'inherit'` to follow surrounding text.
+`variant`: `'default' | 'subtle' | 'hover-underline'`. The color prop is `c`
+(there is no `color`); `c="inherit"` follows the surrounding text.
 
 `Link` does **not** know about your router — `href` is for real URLs. For
 in-app routes either pass `onPress`, or use the SEO-safe anchor pattern in
@@ -230,12 +240,13 @@ want the scroll-spy data without `TableOfContents`.
    `useSpotlightStoreInstance` for a local store); the module-level `spotlight`
    helper toggles the shared store and does nothing if nothing is listening.
 10. **`Breadcrumbs.maxItems` collapses the middle, not the tail** — the first
-    and last entries always survive.
+    and last entries always survive. That is `maxItems` on its own; with
+    `collapse` the earliest links go into an overflow menu instead.
 
 ## Anything this skill does not cover
 
 This skill covers in-page navigation controls and how they meet Expo Router.
-plocks is much larger — 100+ core UI components, 29 chart types, and 52 documented hooks. Do not
+plocks is much larger — 100+ core UI components, 30 chart types, and 85 documented hooks. Do not
 guess an API for something outside this scope; fetch the generated docs instead:
 
 | What you need | Where |
@@ -244,7 +255,7 @@ guess an API for something outside this scope; fetch the generated docs instead:
 | One component or chart | `https://plocks.dev/llms/components/<Name>.md` |
 | One hook | `https://plocks.dev/llms/hooks/<useName>.md` |
 | Guides | `https://plocks.dev/llms/guides/{getting-started,accessibility,localization}.md` |
-| Everything in one file (~1.3 MB) | `https://plocks.dev/llms-full.txt` |
+| Everything in one file (over 2 MB) | `https://plocks.dev/llms-full.txt` |
 
 `<Name>` is the exact PascalCase export name — `.../llms/components/DataTable.md`,
 `.../llms/components/AreaChart.md`. Each page carries the component's full prop

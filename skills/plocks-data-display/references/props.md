@@ -3,14 +3,14 @@
 # plocks-data-display — generated prop reference
 
 Exhaustive prop tables, extracted from the component sources of
-`@plocks/ui@0.4.0`, `@plocks/qrcode@0.4.0`, `@plocks/code@0.4.0` — the same data behind
+`@plocks/ui@0.5.0`, `@plocks/qrcode@0.5.0`, `@plocks/code@0.5.0` — the same data behind
 https://plocks.dev/llms.txt.
 
 This file is generated. `api.md` next to it is hand-written and covers what
 these tables cannot: how the pieces compose, which defaults matter, and the
 gotchas. Read `api.md` first; come here for the complete surface of one prop.
 
-Components in this skill: `DataTable`, `Table`, `DataList`, `Tree`, `Timeline`, `Accordion`, `Collapse`, `Spoiler`, `ListGroup`, `Badge`, `Chip`, `Avatar`, `Indicator`, `Rating`, `QRCode`, `Markdown`, `JsonViewer`, `Diff`.
+Components in this skill: `DataTable`, `Table`, `DataList`, `Tree`, `Timeline`, `Accordion`, `Collapse`, `Spoiler`, `Stat`, `Persona`, `ListGroup`, `Badge`, `Chip`, `Avatar`, `Indicator`, `Rating`, `QRCode`, `Markdown`, `JsonViewer`, `Diff`.
 
 ## DataTable
 
@@ -18,6 +18,8 @@ DataTable displays tabular data with sorting, pagination, selection, and editabl
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
+| `store` | `DataTableStore<T>` | — | — | A store from `useDataTable`. The table then reads and writes its sorting, filters, search, pagination, selection, expanded rows, column visibility / order / widths / pins and grouping through it, so controls anywhere in the app can inspect and drive the table. It takes the place of the matching controlled props (`sortBy`, `filters`, `searchValue`, `selectedRows`, `expandedRows`, `columnOrder`, and `pagination` once the store has a page size); their change callbacks still fire. `initialHiddenColumns`, `initialExpandedRows` and the `id` persistence do not apply to store-held state: seed it with the store's `initialState` instead. |
+| `withToolbar` | `boolean` | — | `true` | Render the built-in toolbar (search, filters, columns, export, bulk actions). Turn it off when the controls live elsewhere. |
 | `id` | `string` | — | — | Stable id for user preference persistence |
 | `data` | `T[]` | yes | — | Data rows |
 | `columns` | `DataTableColumn<T>[]` | yes | — | Column definitions |
@@ -278,6 +280,9 @@ Tree displays hierarchical data with expandable branches.
 | `expandToActive` | `boolean` | — | `true` | Open the branches leading to the active node whenever it changes. Re-opening is keyed on the ancestor set, so a branch the reader collapsed stays collapsed while they move between its children. |
 | `scrollActiveIntoView` | `boolean` | — | `true` | Scroll the active row into view once it becomes visible (web only). |
 | `persistKey` | `string` | — | — | Remember which branches are open across reloads, under this key (`localStorage`, web only). Ignored while expansion is controlled through `expandedIds` — the parent owns the state in that mode. |
+| `controllerRef` | `React.Ref<TreeController>` | — | `undefined` | Receives the tree's controller: `getNodePath(id)` and `scrollTo(id, { align, animated })`, which opens the branches above a node and scrolls its row into view. Works in the virtualized and the plain render paths; a plain tree on native also needs `scrollRef`. |
+| `scrollRef` | `React.RefObject<TreeScrollable \| null>` | — | `undefined` | Native only: ref of the `ScrollView` that contains a non-virtualized tree, so `scrollTo` (via `controllerRef`) has something to scroll. Not needed on web (rows use `scrollIntoView`) or when `virtualized` (the tree owns its list). |
+| `activeStyle` | `'fill' \| 'rail'` | — | `'fill'` | How the active row (`activeId` / `activeHref`) is painted. `'fill'` is the tinted selection fill; `'rail'` is a neutral background with an accent bar on the row's leading edge (it follows the layout direction). |
 | `selectionColor` | `string` | — | — | Base color for selection / focus affordances. Defaults to the primary palette. |
 | `accessibilityLabel` | `string` | — | — | Accessible name for the tree container |
 | `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
@@ -380,6 +385,7 @@ The Accordion component groups related content into expandable sections.
 | `contentStyle` | `StyleProp<ViewStyle>` | — | — | Collapsible content container style override. |
 | `headerTextStyle` | `StyleProp<TextStyle>` | — | — | Text style applied to the header label. |
 | `titleProps` | `Omit<TextProps, 'children'>` | — | — | Override props applied to each item's header `<Text>` (style, fw, ff, size, c). Applies to every item in the accordion. |
+| `controller` | `AccordionController` | — | `undefined` | Controller from `useAccordion()`, for expanding and collapsing items from outside the accordion (`expandAll`, `collapseAll`, `toggle`, `expand`, `collapse`, `getExpandedItems`). Works controlled or uncontrolled. |
 | `persistKey` | `string` | — | — | Explicit persistence key. If omitted, an automatic hash key will be generated when uncontrolled. |
 | `autoPersist` | `boolean` | — | `true` | Enables persistence of expanded state (uncontrolled only) across remounts in-process. |
 | `animated` | `AccordionAnimationProp` | — | `true` | Enables animation or accepts a config object for custom durations & easing. |
@@ -509,6 +515,109 @@ Spoiler collapses long content behind a show or hide control.
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
 
+## Stat
+
+Stat shows a dashboard metric with its label, value, trend and description.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `React.ReactNode` | — | — | What the metric measures ("Revenue"). |
+| `value` | `number \| string` | — | — | The metric. A number is formatted with `decimalScale`, `fixedDecimalScale` and `thousandSeparator`; a string is rendered as given. |
+| `diff` | `number` | — | — | Change against the previous period, in percent. Positive renders an up arrow in the success color, negative a down arrow in the error color, zero a neutral value. |
+| `diffLabel` | `React.ReactNode` | — | — | Text after the diff ("vs last month"). |
+| `diffFormat` | `(diff: number) => string` | — | `(diff) => `${Math.abs(diff)}%` (up to two decimals)` | Formats the diff. Receives the signed diff; the arrow already shows the direction. @default (diff) => `${Math.abs(diff)}%` (up to two decimals) |
+| `invertDiff` | `boolean` | — | `false` | Treat a negative diff as the good direction (error rate, churn, latency): down is colored as success and up as error. |
+| `icon` | `React.ReactNode` | — | — | Icon or other decoration shown beside the label. |
+| `description` | `React.ReactNode` | — | — | Supporting text under the value. |
+| `loading` | `boolean` | — | `false` | Render `Skeleton` placeholders sized like the content instead of the content. Compound parts inside the stat follow it too. |
+| `size` | `StatSize` | — | `'md'` | Scale of the label, value and supporting text. @default 'md' |
+| `align` | `StatAlign` | — | `'start'` | Horizontal arrangement of the content. @default 'start' |
+| `accessibilityLabel` | `string` | — | — | What a screen reader announces for the stat. Defaults to a sentence built from the props — "Revenue: $1,234, up 12% vs last month" — when `label` or `value` is set. |
+| `children` | `React.ReactNode` | — | — | Compound parts or other content, rendered after the props-based content. |
+| `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+| `m` | `number` | — | — | Margin applied to all sides |
+| `mt` | `number` | — | — | Margin applied to the top side |
+| `mr` | `number` | — | — | Margin applied to the right side |
+| `mb` | `number` | — | — | Margin applied to the bottom side |
+| `ml` | `number` | — | — | Margin applied to the left side |
+| `mx` | `number` | — | — | Horizontal margin applied to left and right sides |
+| `my` | `number` | — | — | Vertical margin applied to top and bottom sides |
+| `p` | `number` | — | — | Padding applied to all sides |
+| `pt` | `number` | — | — | Padding applied to the top side |
+| `pr` | `number` | — | — | Padding applied to the right side |
+| `pb` | `number` | — | — | Padding applied to the bottom side |
+| `pl` | `number` | — | — | Padding applied to the left side |
+| `px` | `number` | — | — | Horizontal padding applied to left and right sides |
+| `py` | `number` | — | — | Vertical padding applied to top and bottom sides |
+| `w` | `DimensionProp` | — | — | Width |
+| `h` | `DimensionProp` | — | — | Height |
+| `miw` | `DimensionProp` | — | — | Minimum width |
+| `maw` | `DimensionProp` | — | — | Maximum width |
+| `mih` | `DimensionProp` | — | — | Minimum height |
+| `mah` | `DimensionProp` | — | — | Maximum height |
+| `bg` | `ThemeColor` | — | — | Background: a `theme.backgrounds` token (`'surface'`, `'subtle'`, `'elevated'`…), a palette name (its subtle tint), `'primary.5'` shade syntax, or any CSS color. |
+| `opacity` | `number` | — | — | Opacity, `0`–`1` |
+| `lightHidden` | `boolean` | — | — | Do not render in the light color scheme. |
+| `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
+| `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
+| `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `prefix` | `string` | — | `''` | Static text rendered before the value (e.g. `"$"`). |
+| `suffix` | `string` | — | `''` | Static text rendered after the value (e.g. `" ms"`). |
+| `animate` | `boolean` | — | `false` | Roll the digits to their new positions when a numeric value changes (rendered through `RollingNumber`, which honours reduced motion). Ignored for string values. |
+| `decimalScale` | `number` | — | — | Number of decimal places to render. Omit to keep the value's own precision. |
+| `fixedDecimalScale` | `boolean` | — | — | Pad the decimal part with zeros up to `decimalScale`. |
+| `thousandSeparator` | `boolean \| string` | — | — | `true` for `,`, or an explicit separator string. |
+
+## Persona
+
+Persona shows a person's avatar, presence status and up to four lines of identifying text.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | yes | — | The person's name — the first, emphasised line, and the source of the default initials. |
+| `secondaryText` | `React.ReactNode` | — | — | Second line (role, email, …). |
+| `tertiaryText` | `React.ReactNode` | — | — | Third line. |
+| `quaternaryText` | `React.ReactNode` | — | — | Fourth line. |
+| `avatar` | `PersonaAvatarConfig \| React.ReactNode` | — | — | The avatar: `{ src, initials, color }` rendered with `Avatar`, or any element to use instead. Without it an avatar with initials derived from `name` is shown. |
+| `presence` | `PersonaPresenceValue` | — | — | Availability, shown as a status dot on the avatar. |
+| `presenceLabel` | `string` | — | `the status in English ("Available", "Do not disturb, out of office")` | Accessible name of the presence dot. |
+| `size` | `PersonaSize` | — | `'md'` | Scales the avatar and the text. @default 'md' |
+| `textPosition` | `'after' \| 'before' \| 'below'` | — | `'after'` | Where the text sits relative to the avatar. @default 'after' |
+| `textAlign` | `'start' \| 'center' \| 'end'` | — | `'start' after the avatar, 'end' before it, 'center' below it` | Alignment of the text lines. |
+| `onPress` | `() => void` | — | — | Makes the whole persona pressable: it gets the `button` role, is focusable on web and activates with Enter and Space. |
+| `disabled` | `boolean` | — | `false` | Disables `onPress` and dims the persona. @default false |
+| `rightSection` | `React.ReactNode` | — | — | Content at the far end of the row (a menu button, a badge, …). |
+| `accessibilityLabel` | `string` | — | `the name, the text lines that are strings, and the presence label` | Accessible name of a pressable persona. |
+| `style` | `StyleProp<S>` | — | — | Style for the root element — merged last, after the component's own styles. |
+| `testID` | `string` | — | — | Test identifier for the root element. |
+| `m` | `number` | — | — | Margin applied to all sides |
+| `mt` | `number` | — | — | Margin applied to the top side |
+| `mr` | `number` | — | — | Margin applied to the right side |
+| `mb` | `number` | — | — | Margin applied to the bottom side |
+| `ml` | `number` | — | — | Margin applied to the left side |
+| `mx` | `number` | — | — | Horizontal margin applied to left and right sides |
+| `my` | `number` | — | — | Vertical margin applied to top and bottom sides |
+| `p` | `number` | — | — | Padding applied to all sides |
+| `pt` | `number` | — | — | Padding applied to the top side |
+| `pr` | `number` | — | — | Padding applied to the right side |
+| `pb` | `number` | — | — | Padding applied to the bottom side |
+| `pl` | `number` | — | — | Padding applied to the left side |
+| `px` | `number` | — | — | Horizontal padding applied to left and right sides |
+| `py` | `number` | — | — | Vertical padding applied to top and bottom sides |
+| `w` | `DimensionProp` | — | — | Width |
+| `h` | `DimensionProp` | — | — | Height |
+| `miw` | `DimensionProp` | — | — | Minimum width |
+| `maw` | `DimensionProp` | — | — | Maximum width |
+| `mih` | `DimensionProp` | — | — | Minimum height |
+| `mah` | `DimensionProp` | — | — | Maximum height |
+| `bg` | `ThemeColor` | — | — | Background: a `theme.backgrounds` token (`'surface'`, `'subtle'`, `'elevated'`…), a palette name (its subtle tint), `'primary.5'` shade syntax, or any CSS color. |
+| `opacity` | `number` | — | — | Opacity, `0`–`1` |
+| `lightHidden` | `boolean` | — | — | Do not render in the light color scheme. |
+| `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
+| `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
+| `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+
 ## ListGroup
 
 The ListGroup component provides an organized list structure with items, dividers, and sections for displaying grouped content.
@@ -601,6 +710,7 @@ Badge displays a compact status or count on a parent element.
 | `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Chip
 
@@ -658,6 +768,7 @@ Chip displays a compact item that can represent a value, choice, or action.
 | `darkHidden` | `boolean` | — | — | Do not render in the dark color scheme. |
 | `hiddenFrom` | `BreakpointToken` | — | — | Do not render when the viewport is at least this breakpoint wide (`width >= theme.breakpoints[bp]`). |
 | `visibleFrom` | `BreakpointToken` | — | — | Render only when the viewport is at least this breakpoint wide. |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## Avatar
 
@@ -829,6 +940,7 @@ An interactive component for displaying star ratings and allowing users to provi
 | `fullWidth` | `boolean` | — | — | Makes the component fill the full width of its parent. An explicit `w` wins. |
 | `disclaimer` | `React.ReactNode` | — | — |  |
 | `disclaimerProps` | `Omit<DisclaimerProps, 'children'>` | — | — |  |
+| `styles` | `StylesProp<Slot, Props>` | — | — | Style overrides for the component's named parts. Applied after the component's own styles, and after `theme.components[name].styles`. |
 
 ## QRCode
 

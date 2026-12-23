@@ -70,6 +70,33 @@ interface DataTableColumn<T = any> {
 }
 ```
 
+### useDataTable (store)
+
+`useDataTable<T>(options?)` returns a `DataTableStore<T>`; the same store is
+returned on every render. `createDataTableStore(options)` builds one outside
+React, and `useDataTableState(store, selector?)` subscribes to it.
+
+Options: `initialState` (read once), `onStateChange(state)`, `exportFileName`
+(default `'data.csv'`), `onExport(csv, rows)`, and, when the store is used
+without a `<DataTable store>`, `data`, `columns`, `getRowId`,
+`manualPagination`, `rowCount`.
+
+Store members, by area: `getState` / `setState` / `subscribe` / `reset`;
+`getSorting` / `setSorting` / `toggleSorting(columnId)`; `getColumnFilters` /
+`setColumnFilter(columnId, value, operator?)` / `resetColumnFilters`;
+`getGlobalFilter` / `setGlobalFilter`; `getPage` / `setPage` / `setPageSize` /
+`getPageCount` / `nextPage` / `previousPage`; `getSelectedRowIds` /
+`getSelectedRows` / `toggleRow(rowId)` / `toggleAll(scope?)` /
+`resetRowSelection`; `getExpandedRowIds` / `toggleRowExpanded(rowId)`;
+`getFacetedUniqueValues`; `exportCsv`.
+
+Controls that take `store`: `DataTable.GlobalFilter`,
+`DataTable.ColumnVisibilityToggle`, `DataTable.ExportButton`,
+`DataTable.SelectionBar` (also exported as `DataTableGlobalFilter`,
+`DataTableColumnVisibilityToggle`, `DataTableExportButton`,
+`DataTableSelectionBar`). `DataTable withToolbar={false}` hides the built-in
+toolbar.
+
 ### manualPagination (server-side)
 
 When `true`, `data` is the already-fetched current page. The table does **no**

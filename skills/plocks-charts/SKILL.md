@@ -1,12 +1,12 @@
 ---
 name: plocks-charts
-description: Add data visualization to a React Native or Expo app with @plocks/charts. Use when installing the charts package, choosing among its 29 chart types (line, bar, area, pie/donut, scatter, sparkline, heatmap, candlestick, sankey, and more), theming charts to match the app via ChartThemeProvider and hostThemeBridge, wiring tooltips/crosshairs/pan-zoom interactions, or rendering streaming/live data.
+description: Add data visualization to a React Native or Expo app with @plocks/charts. Use when installing the charts package, choosing among its 30 chart types (line, bar, area, pie/donut, scatter, sparkline, heatmap, calendar heatmap, treemap, sunburst, waffle, bullet, candlestick, sankey, and more), theming charts to match the app via ChartThemeProvider and hostThemeBridge, wiring tooltips/crosshairs/pan-zoom interactions, or rendering streaming/live data.
 ---
 
 # plocks Charts
 
 `@plocks/charts` is a React Native + Web charting library (SVG via
-`react-native-svg`, animations via `react-native-reanimated`) with 29 chart
+`react-native-svg`, animations via `react-native-reanimated`) with 30 chart
 components, a shared interaction engine (tooltips, crosshair, pan/zoom), and a
 theme bridge for host design systems. Docs: https://plocks.dev
 
@@ -77,11 +77,14 @@ Notes:
 | Intent | Use |
 |---|---|
 | Trend over time | `LineChart`, `AreaChart`, `SparklineChart` (inline/KPI) |
-| Part-to-whole | `PieChart`, `DonutChart`, `StackedBarChart`, `StackedAreaChart`, `MarimekkoChart` |
+| Part-to-whole | `PieChart`, `DonutChart`, `WaffleChart` (a countable grid, or progress toward a `total`), `StackedBarChart`, `StackedAreaChart`, `MarimekkoChart` |
+| Hierarchy / nested part-to-whole | `TreemapChart` (tiles; best for comparing sizes), `SunburstChart` (rings; best for showing depth) |
 | Category comparison | `BarChart`, `GroupedBarChart`, `RadialBarChart`, `ParetoChart` |
+| One measure against a target | `BulletChart` |
 | Correlation / 2–3 variables | `ScatterChart`, `BubbleChart` |
 | Distribution | `HistogramChart`, `ViolinChart`, `RidgeChart` |
-| Matrix / intensity | `HeatmapChart` |
+| Matrix / intensity | `HeatmapChart` (numeric cells or a `{ rows, cols, values }` matrix), `MatrixChart` (string category on both axes) |
+| Activity per calendar day | `CalendarHeatmapChart` |
 | Flows and relationships | `SankeyChart`, `NetworkChart`, `FunnelChart` |
 | Financial OHLC | `CandlestickChart` |
 | Multivariate profile | `RadarChart` |
@@ -98,8 +101,17 @@ Full catalog with exact data-prop shapes: `references/api.md`.
   multi-series via `series` + `layout: 'grouped' | 'stacked'` (+ `stackMode: '100%'`).
 - `PieChart` / `DonutChart`: `data: { label: string; value: number; color? }[]`.
 - `SparklineChart`: `data: number[] | { x, y }[]`.
-- Everything accepts `w`/`h`, `title`/`subtitle`, spacing props
-  (`m`, `mx`, `p`, ...) and accessibility props from `BaseChartProps`.
+- `TreemapChart` / `SunburstChart`: `data: { name, value?, color?, children? }[]`
+  (a leaf needs `value`; a parent sums its children).
+- `WaffleChart`: `data: { name, value, color? }[]`, plus an optional `total`.
+- `BulletChart`: `value`, `target` and `ranges: { value, label?, color? }[]`,
+  or `data` for several bullets on one scale.
+- `MatrixChart`: `data: { x: string, y: string, value: number | null }[]`.
+- `CalendarHeatmapChart`: `data: { 'YYYY-MM-DD': number }` or
+  `{ date, value }[]`.
+- Everything accepts `w`/`h`, `aspectRatio`, `maw`/`miw`, `title`/`subtitle`,
+  spacing props (`m`, `mx`, `p`, ...) and accessibility props from
+  `BaseChartProps`.
 
 ## Interactions
 
@@ -139,8 +151,11 @@ supports `keyboardNavigation` and `ariaLabelFormatter(slice, percentage)`.
 
 ## Pitfalls
 
-- Charts render nothing useful without explicit or inherited size — set
-  `width`/`height` (or `size` on `DonutChart`) when the layout doesn't provide one.
+- The size props are `w` and `h`; there is no `width` / `height`. Omit `w`
+  and a chart fills the width of the box it is placed in and redraws when that
+  box changes, so give the parent a width. `h` defaults to the chart's resting
+  height, or to `w / aspectRatio`. Cap radial charts in wide columns with `maw`
+  (`DonutChart` also has `size`).
 - `accentPalette` colors are assigned by series slot in a fixed order; keep the
   order stable so series keep their identity across renders and theme switches.
 - Inside `ChartsProvider`, forgetting `useOwnInteractionProvider={false}` gives
@@ -150,12 +165,16 @@ supports `keyboardNavigation` and `ariaLabelFormatter(slice, percentage)`.
   `xScaleType="time"`, not `Date` objects (exception: `CandlestickChart`
   accepts `x: number | Date`).
 - Reanimated misconfiguration in the consumer app breaks animations; as a
-  debug fallback `LineChart` supports `disableAnimations`.
+  debug fallback `LineChart` supports `disableAnimations`. The prop is
+  singular, `disableAnimation`, on `TreemapChart`, `SunburstChart`,
+  `WaffleChart` and `BulletChart`.
+- `TreemapChart` and `SunburstChart` hide their legend unless
+  `legend={{ show: true }}`; `WaffleChart` shows it by default.
 
 ## Anything this skill does not cover
 
 This skill covers the separate `@plocks/charts` package. plocks
-is much larger — 100+ core UI components, 29 chart types, and 52 documented
+is much larger — 100+ core UI components, 30 chart types, and 85 documented
 hooks. Do not guess an API for something outside this scope; fetch the generated
 docs instead:
 
@@ -165,7 +184,7 @@ docs instead:
 | One component or chart | `https://plocks.dev/llms/components/<Name>.md` |
 | One hook | `https://plocks.dev/llms/hooks/<useName>.md` |
 | Guides | `https://plocks.dev/llms/guides/{getting-started,accessibility,localization}.md` |
-| Everything in one file (~1.3 MB) | `https://plocks.dev/llms-full.txt` |
+| Everything in one file (over 2 MB) | `https://plocks.dev/llms-full.txt` |
 
 `<Name>` is the exact PascalCase export name — `.../llms/components/DataTable.md`,
 `.../llms/components/AreaChart.md`. Each page carries the component's full prop

@@ -153,7 +153,7 @@ spotlight.open(); spotlight.close(); spotlight.toggle(); spotlight.setQuery('x')
 | `href` | `string` | a real URL — not a router route |
 | `onPress` | `() => void` | |
 | `size` | `SizeValue` | |
-| `color` | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'error' \| 'gray' \| 'inherit' \| string` | `'primary'` |
+| `c` | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'error' \| 'gray' \| 'inherit' \| string` | `'primary'` |
 | `variant` | `'default' \| 'subtle' \| 'hover-underline'` | `'default'` |
 | `external` | `boolean` | |
 | `target` | `'_blank' \| '_self'` | |
